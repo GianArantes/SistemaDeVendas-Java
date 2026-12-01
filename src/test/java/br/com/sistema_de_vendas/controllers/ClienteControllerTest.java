@@ -62,7 +62,7 @@ class ClienteControllerTest {
 
         clienteDTO = new ClienteDTO(
                 "Empresa Exemplo",
-                "2010-05-20",
+                LocalDate.of(2010, 5, 20),
                 "Exemplo Ltda",
                 "12345678000199",
                 "123456789",
@@ -104,7 +104,7 @@ class ClienteControllerTest {
 
         ClienteDTO invalid = new ClienteDTO(
                 "Empresa Exemplo",
-                "2010-05-20",
+                LocalDate.of(2010, 5, 20),
                 "Exemplo Ltda",
                 "",
                 "123456789",
@@ -126,7 +126,7 @@ class ClienteControllerTest {
         cliente.setRazaoSocial("Empresa Exemplo");
         cliente.setStatus(ClienteStatus.ATIVO);
         cliente.setCnpj(clienteDTO.cnpj());
-        cliente.setDataFundacao(LocalDate.parse(clienteDTO.dataFundacao()));
+        cliente.setDataFundacao(clienteDTO.dataFundacao());
 
         when(clienteRepository.findById(id)).thenReturn(Optional.of(cliente));
 

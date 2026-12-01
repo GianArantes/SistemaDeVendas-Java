@@ -22,7 +22,6 @@ public record UsuarioDTO(
         String telefone,
         @NotBlank(message = "Role é obrigatória")
         String role,
-        @NotBlank(message = "Status é obrigatório")
         String status
 
 ) {

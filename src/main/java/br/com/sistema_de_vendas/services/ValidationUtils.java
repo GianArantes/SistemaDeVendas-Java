@@ -8,8 +8,6 @@
 package br.com.sistema_de_vendas.services;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -52,13 +50,6 @@ public final class ValidationUtils {
         }
     }
 
-    public static void assertValidDate(String value, String fieldName) {
-        try {
-            LocalDate.parse(value);
-        } catch (DateTimeParseException ex) {
-            throw new BusinessException(fieldName + " deve estar no formato yyyy-MM-dd");
-        }
-    }
 
     public static void assertValidUUID(String value, String fieldName) {
         try {

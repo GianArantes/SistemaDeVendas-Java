@@ -7,7 +7,6 @@
 
 package br.com.sistema_de_vendas.controllers;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,14 +21,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.ClienteDTO;
 import br.com.sistema_de_vendas.DTOs.EnderecoDTO;
-import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.ClienteModel;
 import br.com.sistema_de_vendas.models.EnderecoModel;
 import br.com.sistema_de_vendas.models.Enum.ClienteStatus;
 import br.com.sistema_de_vendas.repositories.ClienteRepository;
 import br.com.sistema_de_vendas.services.ClienteService;
 import jakarta.validation.Valid;
-
 
 @RestController
 @RequestMapping("/clientes")
@@ -46,28 +43,73 @@ public class ClienteController {
      */
     @PostMapping
     public ResponseEntity<ClienteModel> cadastrarCliente(@Valid @RequestBody ClienteDTO cliente) {
-        clienteService.validate(cliente);
-        if (clienteRepository.existsByCnpj(cliente.cnpj())) {
-            throw new BusinessException("CNPJ já cadastrado");
+        return ResponseEntity.status(201).body(clienteRepository.save(preparaClienteParaSalvar(cliente)));
+    }
+
+    private ClienteModel preparaClienteParaSalvar(ClienteDTO dto) {
+        //System.out.println(dto);
+        clienteService.validate(dto);
+        ClienteModel cliente = new ClienteModel();
+        cliente.setRazaoSocial(dto.razaoSocial());
+        cliente.setNomeFantasia(dto.nomeFantasia());
+        cliente.setCnpj(dto.cnpj());
+        cliente.setDataFundacao(dto.dataFundacao());
+        cliente.setIe(dto.ie());
+        cliente.setEmail(dto.email());
+        cliente.setTelefone(dto.telefone());
+        
+
+        // Criamos a instância do endereço principal
+
+        EnderecoModel principal = buildEnderecoModel(dto.enderecoRegistro());
+
+        cliente.setEnderecoRegistro(principal);
+
+        // Verificamos o de Entrega
+        if (isMesmoEndereco(dto.enderecoRegistro(), dto.enderecoEntrega())) {
+            cliente.setEnderecoEntrega(principal); // REUSA A INSTÂNCIA
+        } else {
+            cliente.setEnderecoEntrega(buildEnderecoModel(dto.enderecoEntrega())); // CRIA NOVA
         }
 
-        ClienteModel clienteNovo = new ClienteModel();
-        clienteNovo.setRazaoSocial(cliente.razaoSocial());
-        clienteNovo.setNomeFantasia(cliente.nomeFantasia());
-        clienteNovo.setCnpj(cliente.cnpj());
-        if (cliente.dataFundacao() != null && !cliente.dataFundacao().trim().isEmpty()) {
-            clienteNovo.setDataFundacao(LocalDate.parse(cliente.dataFundacao()));
+        // Verificamos o de Cobrança
+        if (isMesmoEndereco(dto.enderecoRegistro(), dto.enderecoCobranca())) {
+            cliente.setEnderecoCobranca(principal); // REUSA A INSTÂNCIA
+        } else {
+            cliente.setEnderecoCobranca(buildEnderecoModel(dto.enderecoCobranca())); // CRIA NOVA
         }
-        clienteNovo.setStatus(ClienteStatus.valueOf(cliente.status()));
-        clienteNovo.setIe(cliente.ie());
-        clienteNovo.setEnderecoRegistro(buildEnderecoModel(cliente.enderecoRegistro()));
-        clienteNovo.setEnderecoEntrega(buildEnderecoModel(cliente.enderecoEntrega()));
-        clienteNovo.setEnderecoCobranca(buildEnderecoModel(cliente.enderecoCobranca()));
-        clienteNovo.setEmail(cliente.email());
-        clienteNovo.setTelefone(cliente.telefone());
-        ClienteModel salvo = clienteRepository.save(clienteNovo);
-        return ResponseEntity.status(201).body(salvo);
+
+        if (dto.status() != null && !dto.status().isBlank()) {
+            cliente.setStatus(ClienteStatus.valueOf(dto.status()));
+        } else {
+            cliente.setStatus(ClienteStatus.ATIVO);
+        }
+        System.out.println(cliente);
+        return cliente;
     }
+
+    /**
+     * Retorna um boolean informando se os endereços são iguais ou não.
+     */
+
+    private boolean isMesmoEndereco(EnderecoDTO a, EnderecoDTO b) {
+        if (b == null || b.cep() == null || b.cep().isBlank())
+            return true; // Se vazio, assume igual
+        return a.cep().equals(b.cep()) && a.numero().equals(b.numero());
+    }
+
+    /**
+     * Retorna um boolean informando se o endereço é nulo ou vazio.
+     */
+
+    private boolean isEnderecoVazio(EnderecoDTO dto) {
+        // Um endereço é considerado vazio se o DTO for nulo ou se o CEP/Logradouro não
+        // foram digitados
+        return dto == null ||
+                dto.cep() == null || dto.cep().isBlank() ||
+                dto.logradouro() == null || dto.logradouro().isBlank();
+    }
+
     /**
      * Retorna a lista completa de clientes cadastrados.
      */
@@ -75,7 +117,7 @@ public class ClienteController {
     public Iterable<ClienteModel> listarClientes() {
         return clienteRepository.findAll();
     }
-    
+
     /**
      * Recupera um cliente pelo identificador UUID.
      */
@@ -90,23 +132,43 @@ public class ClienteController {
      * Atualiza um cliente existente pelo seu ID.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<ClienteModel> atualizarCliente(@Valid @PathVariable UUID id, @RequestBody ClienteDTO cliente) {
+    public ResponseEntity<ClienteModel> atualizarCliente(@Valid @PathVariable UUID id,
+            @RequestBody ClienteDTO cliente) {
         clienteService.validate(cliente);
         return clienteRepository.findById(id)
                 .map(clienteExistente -> {
                     clienteExistente.setRazaoSocial(cliente.razaoSocial());
                     clienteExistente.setNomeFantasia(cliente.nomeFantasia());
                     clienteExistente.setCnpj(cliente.cnpj());
-                    if (cliente.dataFundacao() != null && !cliente.dataFundacao().trim().isEmpty()) {
-                        clienteExistente.setDataFundacao(LocalDate.parse(cliente.dataFundacao()));
-                    }
+                    clienteExistente.setDataFundacao(cliente.dataFundacao());
                     clienteExistente.setStatus(ClienteStatus.valueOf(cliente.status()));
                     clienteExistente.setIe(cliente.ie());
-                    clienteExistente.setEnderecoRegistro(buildEnderecoModel(cliente.enderecoRegistro()));
-                    clienteExistente.setEnderecoEntrega(buildEnderecoModel(cliente.enderecoEntrega()));
-                    clienteExistente.setEnderecoCobranca(buildEnderecoModel(cliente.enderecoCobranca()));
                     clienteExistente.setEmail(cliente.email());
                     clienteExistente.setTelefone(cliente.telefone());
+
+                    // --- LÓGICA DE ENDEREÇOS ---
+
+                    // 1. Sempre reconstruímos o de Registro como base
+                    EnderecoModel novoReg = buildEnderecoModel(cliente.enderecoRegistro());
+                    clienteExistente.setEnderecoRegistro(novoReg);
+
+                    // 2. Entrega: Verifica se é igual ao de Registro enviado no DTO
+                    if (isEnderecoVazio(cliente.enderecoEntrega())
+                            || isMesmoEndereco(cliente.enderecoRegistro(), cliente.enderecoEntrega())) {
+                        // Se for igual, aponta para a mesma instância do novoReg
+                        clienteExistente.setEnderecoEntrega(novoReg);
+                    } else {
+                        // Se o vendedor mudou e agora é diferente, cria uma nova linha no banco
+                        clienteExistente.setEnderecoEntrega(buildEnderecoModel(cliente.enderecoEntrega()));
+                    }
+
+                    // 3. Cobrança: Mesma lógica
+                    if (isEnderecoVazio(cliente.enderecoCobranca())
+                            || isMesmoEndereco(cliente.enderecoRegistro(), cliente.enderecoCobranca())) {
+                        clienteExistente.setEnderecoCobranca(novoReg);
+                    } else {
+                        clienteExistente.setEnderecoCobranca(buildEnderecoModel(cliente.enderecoCobranca()));
+                    }
 
                     ClienteModel atualizado = clienteRepository.save(clienteExistente);
                     return ResponseEntity.ok().body(atualizado);
@@ -126,6 +188,9 @@ public class ClienteController {
     }
 
     private EnderecoModel buildEnderecoModel(EnderecoDTO endereco) {
+        if (isEnderecoVazio(endereco)) {
+            return null; // Ou retorne um novo EnderecoModel() vazio, dependendo da sua regra
+        }
         EnderecoModel model = new EnderecoModel();
         model.setLogradouro(endereco.logradouro());
         model.setNumero(endereco.numero());

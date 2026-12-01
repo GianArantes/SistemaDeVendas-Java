@@ -7,6 +7,8 @@
 
 package br.com.sistema_de_vendas.DTOs;
 
+import java.time.LocalDate;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import jakarta.validation.Valid;
@@ -15,30 +17,16 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 
 public record ClienteDTO(
-        @NotBlank(message = "Razão social é obrigatória")
-        String razaoSocial,
-        @NotBlank(message = "Data de fundação é obrigatória")
-        @JsonFormat(pattern = "yyyy-MM-dd")
-        @Past(message = "A data de fundação deve ser no passado")
-        String dataFundacao,
+        @NotBlank(message = "Razão social é obrigatória") String razaoSocial,
+        @NotNull(message = "Data de fundação é obrigatória") @JsonFormat(pattern = "yyyy-MM-dd") @Past(message = "A data de fundação deve ser no passado") LocalDate dataFundacao,
         String nomeFantasia,
-        @NotBlank(message = "CNPJ é obrigatório")
-        String cnpj,
-        @NotBlank(message = "Inscrição estadual é obrigatória")
-        String ie,
-        @NotNull(message = "Endereço de registro é obrigatório")
-        @Valid
-        EnderecoDTO enderecoRegistro,
-        @NotNull(message = "Endereço de entrega é obrigatório")
-        @Valid
+        @NotBlank(message = "CNPJ é obrigatório") String cnpj,
+        @NotBlank(message = "Inscrição estadual é obrigatória") String ie,
+        @NotNull(message = "Endereço de registro é obrigatório") @Valid EnderecoDTO enderecoRegistro,
         EnderecoDTO enderecoEntrega,
-        @NotNull(message = "Endereço de cobrança é obrigatório")
-        @Valid
         EnderecoDTO enderecoCobranca,
-        @NotBlank(message = "Email é obrigatório")
-        String email,
-        @NotBlank(message = "Telefone é obrigatório")  
-        String telefone,
-        @NotBlank(message = "Status é obrigatório")
+        @NotBlank(message = "Email é obrigatório") String email,
+        @NotBlank(message = "Telefone é obrigatório") String telefone,
+
         String status) {
 }

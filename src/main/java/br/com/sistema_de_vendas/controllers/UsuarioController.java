@@ -43,7 +43,7 @@ public class UsuarioController {
      */
     @PostMapping
     public ResponseEntity<UsuarioModel> cadastrarUsuario(@Valid @RequestBody UsuarioDTO usuario) {
-        usuarioService.validate(usuario);
+       // usuarioService.validate(usuario);
         // Verificar se o email já existe
         if (usuarioRepository.existsByEmail(usuario.email())) {
             throw new BusinessException("Email já cadastrado");
@@ -55,7 +55,12 @@ public class UsuarioController {
         usuarioNovo.setSenha(usuario.senha());
         usuarioNovo.setTelefone(usuario.telefone());
         usuarioNovo.setRole(UsuarioRole.valueOf(usuario.role().toUpperCase()));
-        usuarioNovo.setStatus(UsuarioStatus.valueOf(usuario.status().toUpperCase())); // Definir status como ATIVO por padrão
+        //usuarioNovo.setStatus(UsuarioStatus.valueOf(usuario.status().toUpperCase())); // Definir status como ATIVO por padrão
+        UsuarioStatus statusEnum = (usuario.status() != null && !usuario.status().isBlank())
+        ? UsuarioStatus.valueOf(usuario.status().trim().toUpperCase())
+        : UsuarioStatus.ATIVO;
+        usuarioNovo.setStatus(statusEnum);
+
         UsuarioModel salvo = usuarioRepository.save(usuarioNovo);
         return ResponseEntity.status(201).body(salvo);
     }

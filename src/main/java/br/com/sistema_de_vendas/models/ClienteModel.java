@@ -5,7 +5,6 @@
  * the Free Software Foundation, either version 3 of the License.
  */
 
-
 package br.com.sistema_de_vendas.models;
 
 import java.time.LocalDate;
@@ -21,7 +20,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -31,8 +30,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Data
 @Table(name = "clientes", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"cnpj"}),
-        @UniqueConstraint(columnNames = {"email"})
+        @UniqueConstraint(columnNames = { "cnpj" })
 })
 @AllArgsConstructor
 @NoArgsConstructor
@@ -47,7 +45,7 @@ public class ClienteModel {
     @Column(nullable = false, length = 200)
     private String razaoSocial;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = true, length = 200)
     private String nomeFantasia;
 
     @Column(nullable = false, unique = true, length = 14)
@@ -56,16 +54,16 @@ public class ClienteModel {
     @Column(nullable = false, length = 30)
     private String ie;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
-    @JoinColumn(name = "endereco_registro_id", referencedColumnName = "id", nullable = false)
+    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinColumn(name = "endereco_registro_id", nullable = false)
     private EnderecoModel enderecoRegistro;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
-    @JoinColumn(name = "endereco_entrega_id", referencedColumnName = "id", nullable = false)
+    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinColumn(name = "endereco_entrega_id", nullable = false)
     private EnderecoModel enderecoEntrega;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
-    @JoinColumn(name = "endereco_cobranca_id", referencedColumnName = "id", nullable = false)
+    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinColumn(name = "endereco_cobranca_id", nullable = false)
     private EnderecoModel enderecoCobranca;
 
     @Column(nullable = false, unique = true, length = 100)
