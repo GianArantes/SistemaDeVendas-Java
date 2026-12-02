@@ -8,8 +8,9 @@
 package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
-import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,88 +22,65 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sistema_de_vendas.DTOs.ProdutoDTO;
 import br.com.sistema_de_vendas.models.ProdutoModel;
-import br.com.sistema_de_vendas.repositories.NcmRepository;
-import br.com.sistema_de_vendas.repositories.ProdutoCategoriaRepository;
-import br.com.sistema_de_vendas.repositories.ProdutoLitragemRepository;
-import br.com.sistema_de_vendas.repositories.ProdutoRepository;
 import br.com.sistema_de_vendas.services.ProdutoService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/produtos")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ProdutoController {
 
-    private final ProdutoRepository produtoRepository;
-    private final NcmRepository ncmRepository;
     private final ProdutoService produtoService;
-    private final ProdutoCategoriaRepository categoriaRepository;
-    private final ProdutoLitragemRepository litragemRepository;
 
     /**
      * Cadastra um novo produto com suas referências de NCM, categoria e litragem.
      */
     @PostMapping
-    public void cadastrarProduto(@Valid @RequestBody ProdutoDTO produtoNovo) {
-        produtoService.validate(produtoNovo);
-        System.out.println(produtoNovo);
-        ProdutoModel produtoModel = new ProdutoModel();
-        produtoModel.setNome(produtoNovo.nome());
-        produtoModel.setRefNf(produtoNovo.refNf());
-        produtoModel.setIpi(produtoNovo.ipi());
-        produtoModel.setPeso(produtoNovo.peso());
-        produtoModel.setQtdPorEmbalagem(produtoNovo.qtdPorEmbalagem());
-        produtoModel.setNcm(ncmRepository.findById(UUID.fromString(produtoNovo.ncmId())).orElse(null));
-        produtoModel.setCategoria(categoriaRepository.findById(produtoNovo.categoriaId()).orElse(null));
-        produtoModel.setLitragem(litragemRepository.findById(produtoNovo.litragemId()).orElse(null));
-        produtoRepository.save(produtoModel);
-
+    public ResponseEntity<ProdutoModel> cadastrarProduto(@Valid @RequestBody ProdutoDTO produtoDto) {
+        ProdutoModel salvo = produtoService.cadastrar(produtoDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
     /**
      * Atualiza os dados de um produto existente.
      */
     @PutMapping("/{id}")
-    public void atualizarProduto(@PathVariable long id, @Valid @RequestBody ProdutoDTO produtoNovo) {
-        produtoService.validate(produtoNovo);
-        ProdutoModel produtoModel = produtoRepository.findById(id).orElse(null);
-        if (produtoModel != null) {
-            produtoModel.setNome(produtoNovo.nome());
-            produtoModel.setRefNf(produtoNovo.refNf());
-            produtoModel.setIpi(produtoNovo.ipi());
-            produtoModel.setPeso(produtoNovo.peso());
-            produtoModel.setQtdPorEmbalagem(produtoNovo.qtdPorEmbalagem());
-            produtoModel.setNcm(ncmRepository.findById(UUID.fromString(produtoNovo.ncmId())).orElse(null));
-            produtoModel.setCategoria(categoriaRepository.findById(produtoNovo.categoriaId()).orElse(null));
-            produtoModel.setLitragem(litragemRepository.findById(produtoNovo.litragemId()).orElse(null));
-            produtoRepository.save(produtoModel);
-        }
-
+    public ResponseEntity<ProdutoModel> atualizarProduto(
+            @PathVariable long id,
+            @Valid @RequestBody ProdutoDTO produtoDto) {
+        return produtoService.atualizar(id, produtoDto)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
      * Recupera um produto pelo seu identificador.
      */
     @GetMapping("/{id}")
-    public ProdutoModel getProduto(@PathVariable long id) {
-        return produtoRepository.findById(id).orElse(null);
+    public ResponseEntity<ProdutoModel> getProduto(@PathVariable long id) {
+        return produtoService.buscarPorId(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
      * Retorna todos os produtos cadastrados.
      */
-    @GetMapping ("/listar")
-    public List<ProdutoModel> listarProdutos() {
-        return produtoRepository.findAll();
+    @GetMapping("/listar")
+    public ResponseEntity<List<ProdutoModel>> listarProdutos() {
+        return ResponseEntity.ok(produtoService.listarTodos());
     }
 
     /**
      * Exclui um produto pelo seu identificador.
      */
     @DeleteMapping("/{id}")
-    public void deletarProduto(@PathVariable long id) {
-        produtoRepository.deleteById(id);
+    public ResponseEntity<Void> deletarProduto(@PathVariable long id) {
+        boolean removido = produtoService.deletar(id);
+        if (!removido) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
     }
-
 }
