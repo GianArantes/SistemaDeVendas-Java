@@ -21,7 +21,7 @@ Este sistema oferece endpoints REST para gerenciamento de:
 - Spring Data JPA
 - Spring MVC
 - Bean Validation (Jakarta Validation)
-- MySQL Connector (para conexão com banco de dados)
+- PostgreSQL Connector (para conexão com banco de dados)
 - JUnit 5 e Mockito para testes unitários
 
 ## Estrutura do projeto
