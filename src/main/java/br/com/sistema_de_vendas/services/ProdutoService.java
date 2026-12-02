@@ -28,8 +28,8 @@ public class ProdutoService {
         if (dto.ipi() == null || dto.ipi() < 0) {
             throw new br.com.sistema_de_vendas.Exception.BusinessException("ipi não pode ser negativo");
         }
-        if (dto.qtdadePorEmbalagem() == null || dto.qtdadePorEmbalagem() <= 0) {
-            throw new br.com.sistema_de_vendas.Exception.BusinessException("qtdadePorEmbalagem deve ser maior que zero");
+        if (dto.qtdPorEmbalagem() == null || dto.qtdPorEmbalagem() <= 0) {
+            throw new br.com.sistema_de_vendas.Exception.BusinessException("qtdPorEmbalagem deve ser maior que zero");
         }
         if (dto.litragemId() == null) {
             throw new br.com.sistema_de_vendas.Exception.BusinessException("litragemId é obrigatório");

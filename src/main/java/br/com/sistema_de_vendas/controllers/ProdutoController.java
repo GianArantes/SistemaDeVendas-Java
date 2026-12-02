@@ -52,7 +52,7 @@ public class ProdutoController {
         produtoModel.setRefNf(produtoNovo.refNf());
         produtoModel.setIpi(produtoNovo.ipi());
         produtoModel.setPeso(produtoNovo.peso());
-        produtoModel.setQtdPorEmbalagem(produtoNovo.qtdadePorEmbalagem());
+        produtoModel.setQtdPorEmbalagem(produtoNovo.qtdPorEmbalagem());
         produtoModel.setNcm(ncmRepository.findById(UUID.fromString(produtoNovo.ncmId())).orElse(null));
         produtoModel.setCategoria(categoriaRepository.findById(produtoNovo.categoriaId()).orElse(null));
         produtoModel.setLitragem(litragemRepository.findById(produtoNovo.litragemId()).orElse(null));
@@ -72,7 +72,7 @@ public class ProdutoController {
             produtoModel.setRefNf(produtoNovo.refNf());
             produtoModel.setIpi(produtoNovo.ipi());
             produtoModel.setPeso(produtoNovo.peso());
-            produtoModel.setQtdPorEmbalagem(produtoNovo.qtdadePorEmbalagem());
+            produtoModel.setQtdPorEmbalagem(produtoNovo.qtdPorEmbalagem());
             produtoModel.setNcm(ncmRepository.findById(UUID.fromString(produtoNovo.ncmId())).orElse(null));
             produtoModel.setCategoria(categoriaRepository.findById(produtoNovo.categoriaId()).orElse(null));
             produtoModel.setLitragem(litragemRepository.findById(produtoNovo.litragemId()).orElse(null));

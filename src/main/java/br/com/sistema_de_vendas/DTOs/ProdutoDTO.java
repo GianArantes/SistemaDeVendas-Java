@@ -26,7 +26,7 @@ public record ProdutoDTO(
         Double ipi,
         
         @JsonFormat(shape = JsonFormat.Shape.STRING)
-        Integer qtdadePorEmbalagem,
+        Integer qtdPorEmbalagem,
         
         Long litragemId,
         

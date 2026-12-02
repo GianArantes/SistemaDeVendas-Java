@@ -7,8 +7,10 @@
 
 package br.com.sistema_de_vendas.controllers;
 
+import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,57 +22,33 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sistema_de_vendas.DTOs.UsuarioDTO;
-import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.UsuarioModel;
-import br.com.sistema_de_vendas.models.Enum.UsuarioRole;
-import br.com.sistema_de_vendas.models.Enum.UsuarioStatus;
-import br.com.sistema_de_vendas.repositories.UsuarioRepository;
 import br.com.sistema_de_vendas.services.UsuarioService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/usuarios")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class UsuarioController {
 
-    
-    private final UsuarioRepository usuarioRepository;    
     private final UsuarioService usuarioService;
 
     /**
-     * Cria um novo usuário se o email não existir em base.
+     * Cria um novo usuário se o e-mail não existir na base.
      */
     @PostMapping
-    public ResponseEntity<UsuarioModel> cadastrarUsuario(@Valid @RequestBody UsuarioDTO usuario) {
-       // usuarioService.validate(usuario);
-        // Verificar se o email já existe
-        if (usuarioRepository.existsByEmail(usuario.email())) {
-            throw new BusinessException("Email já cadastrado");
-        }
-        UsuarioModel usuarioNovo = new UsuarioModel();
-        usuarioNovo.setNomeCompleto(usuario.nomeCompleto());
-        usuarioNovo.setApelido(usuario.apelido());
-        usuarioNovo.setEmail(usuario.email());
-        usuarioNovo.setSenha(usuario.senha());
-        usuarioNovo.setTelefone(usuario.telefone());
-        usuarioNovo.setRole(UsuarioRole.valueOf(usuario.role().toUpperCase()));
-        //usuarioNovo.setStatus(UsuarioStatus.valueOf(usuario.status().toUpperCase())); // Definir status como ATIVO por padrão
-        UsuarioStatus statusEnum = (usuario.status() != null && !usuario.status().isBlank())
-        ? UsuarioStatus.valueOf(usuario.status().trim().toUpperCase())
-        : UsuarioStatus.ATIVO;
-        usuarioNovo.setStatus(statusEnum);
-
-        UsuarioModel salvo = usuarioRepository.save(usuarioNovo);
-        return ResponseEntity.status(201).body(salvo);
+    public ResponseEntity<UsuarioModel> cadastrarUsuario(@Valid @RequestBody UsuarioDTO usuarioDto) {
+        UsuarioModel salvo = usuarioService.cadastrar(usuarioDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
     /**
      * Lista todos os usuários registrados.
      */
     @GetMapping("/listar")
-    public Iterable<UsuarioModel> listarUsuarios() {
-        return usuarioRepository.findAll();
+    public ResponseEntity<List<UsuarioModel>> listarUsuarios() {
+        return ResponseEntity.ok(usuarioService.listarTodos());
     }
 
     /**
@@ -78,29 +56,21 @@ public class UsuarioController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioModel> buscarPorId(@PathVariable UUID id) {
-        return usuarioRepository.findById(id)
-                .map(usuario -> ResponseEntity.ok().body(usuario))
-                .orElse(ResponseEntity.notFound().build());
+        return usuarioService.buscarPorId(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
      * Atualiza os dados de um usuário existente.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<UsuarioModel> atualizarUsuario(@Valid @PathVariable UUID id, @RequestBody UsuarioDTO usuarioDto) {
-        usuarioService.validate(usuarioDto);
-        return usuarioRepository.findById(id)
-                .map(usuarioExistente -> {
-                    usuarioExistente.setNomeCompleto(usuarioDto.nomeCompleto());
-                    usuarioExistente.setApelido(usuarioDto.apelido());
-                    usuarioExistente.setEmail(usuarioDto.email());
-                    usuarioExistente.setSenha(usuarioDto.senha());
-                    usuarioExistente.setTelefone(usuarioDto.telefone());
-                    usuarioExistente.setRole(UsuarioRole.valueOf(usuarioDto.role().toUpperCase()));
-                    usuarioExistente.setStatus(UsuarioStatus.valueOf(usuarioDto.status().toUpperCase()));
-                    UsuarioModel atualizado = usuarioRepository.save(usuarioExistente);
-                    return ResponseEntity.ok().body(atualizado);
-                }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<UsuarioModel> atualizarUsuario(
+            @PathVariable UUID id,
+            @Valid @RequestBody UsuarioDTO usuarioDto) {
+        return usuarioService.atualizar(id, usuarioDto)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
@@ -108,11 +78,10 @@ public class UsuarioController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletarUsuario(@PathVariable UUID id) {
-        return usuarioRepository.findById(id)
-                .map(usuario -> {
-                    usuarioRepository.deleteById(id);
-                    return ResponseEntity.noContent().<Void>build();
-                }).orElse(ResponseEntity.notFound().build());
+        boolean removido = usuarioService.deletar(id);
+        if (!removido) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
     }
-
 }
