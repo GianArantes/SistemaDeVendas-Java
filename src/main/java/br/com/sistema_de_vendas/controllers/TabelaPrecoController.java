@@ -7,7 +7,9 @@
 
 package br.com.sistema_de_vendas.controllers;
 
+import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,8 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.TabelaPrecoDTO;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
-import br.com.sistema_de_vendas.models.Enum.TabelaStatus;
-import br.com.sistema_de_vendas.repositories.TabelaPrecoRepository;
 import br.com.sistema_de_vendas.services.TabelaPrecoService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -31,45 +31,38 @@ import lombok.AllArgsConstructor;
 public class TabelaPrecoController {
 
     
-    private final TabelaPrecoRepository tabelaDePrecoRepository;
     private final TabelaPrecoService tabelaPrecoService;
 
     /**
      * Cria uma nova tabela de preços.
      */
-    @PostMapping
-    public ResponseEntity<Void> cadastrar(@RequestBody @Valid TabelaPrecoDTO dto) {
-        tabelaPrecoService.validate(dto);
-        TabelaPrecoModel model = new TabelaPrecoModel();
-        model.setNomeTabela(dto.nomeTabela());
-        model.setDataCriacao(dto.dataCriacao());
-        model.setStatus(TabelaStatus.valueOf(dto.status().toUpperCase()));
-        tabelaDePrecoRepository.save(model);
 
-        return ResponseEntity.ok().build();
+
+    @PostMapping 
+    public ResponseEntity<TabelaPrecoModel> cadastrar(@RequestBody @Valid TabelaPrecoDTO dto) {
+        TabelaPrecoModel model = tabelaPrecoService.cadastrar(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(model);
     }
+
+
 
     /**
      * Atualiza os dados de uma tabela de preço existente.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<Void> atualizar(@PathVariable UUID id, @Valid @RequestBody TabelaPrecoDTO dto) {
+    public ResponseEntity<TabelaPrecoModel> atualizar(@PathVariable UUID id, @Valid @RequestBody TabelaPrecoDTO dto) {
         tabelaPrecoService.validate(dto);
-        TabelaPrecoModel model = tabelaDePrecoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tabela de preço não encontrada"));
-        model.setNomeTabela(dto.nomeTabela());
-        model.setDataCriacao(dto.dataCriacao());
-        model.setStatus(TabelaStatus.valueOf(dto.status().toUpperCase()));
-        tabelaDePrecoRepository.save(model);
-        return ResponseEntity.ok().build();
+        return tabelaPrecoService.atualizar(id, dto)
+        .map(ResponseEntity::ok)
+        .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
      * Busca uma tabela de preço por seu identificador.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<TabelaPrecoModel> getTabelaPreco(@PathVariable UUID id) {
-        return tabelaDePrecoRepository.findById(id)
+    public ResponseEntity<TabelaPrecoModel> buscarPorId(@PathVariable UUID id) {
+        return tabelaPrecoService.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -77,16 +70,16 @@ public class TabelaPrecoController {
      * Retorna todas as tabelas de preço cadastradas.
      */
     @GetMapping("/listar")
-    public Iterable<TabelaPrecoModel> listarTabelaPreco() { 
-        return tabelaDePrecoRepository.findAll();
+    public ResponseEntity<List<TabelaPrecoModel>> listar() { 
+        return ResponseEntity.ok(tabelaPrecoService.listarTodos());
     }
 
     /**
      * Deleta uma tabela de preço pelo identificador.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTabelaPreco(@PathVariable UUID id) {
-        tabelaDePrecoRepository.deleteById(id);
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        tabelaPrecoService.deletar(id);
         return ResponseEntity.ok().build();
     }
 }

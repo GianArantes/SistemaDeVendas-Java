@@ -45,7 +45,7 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioModel> listarTodos() {
+    public List<UsuarioModel> listar() {
         return usuarioRepository.findAll();
     }
 

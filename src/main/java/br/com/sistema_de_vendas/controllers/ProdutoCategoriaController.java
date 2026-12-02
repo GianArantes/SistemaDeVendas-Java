@@ -7,6 +7,9 @@
 
 package br.com.sistema_de_vendas.controllers;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.ProdutoCategoriaDTO;
 import br.com.sistema_de_vendas.models.ProdutoCategoriaModel;
-import br.com.sistema_de_vendas.repositories.ProdutoCategoriaRepository;
 import br.com.sistema_de_vendas.services.ProdutoCategoriaService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -28,7 +30,6 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class ProdutoCategoriaController {
 
-    private final ProdutoCategoriaRepository produtoCategoriaRepository;
     private final ProdutoCategoriaService produtoCategoriaService;
 
     /**
@@ -37,11 +38,8 @@ public class ProdutoCategoriaController {
     @PostMapping
     public ResponseEntity<ProdutoCategoriaModel> cadastrarProdutoCategoria(
             @Valid @RequestBody ProdutoCategoriaDTO produtoCategoria) {
-        produtoCategoriaService.validate(produtoCategoria);
-        ProdutoCategoriaModel produtoCategoriaModel = new ProdutoCategoriaModel();
-        produtoCategoriaModel.setNome(produtoCategoria.nome());
-        ProdutoCategoriaModel salvo = produtoCategoriaRepository.save(produtoCategoriaModel);
-        return ResponseEntity.status(201).body(salvo);
+        ProdutoCategoriaModel salvo = produtoCategoriaService.cadastrar(produtoCategoria);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
     /**
@@ -51,45 +49,39 @@ public class ProdutoCategoriaController {
     public ResponseEntity<ProdutoCategoriaModel> atualizarProdutoCategoria(@PathVariable Long id,
             ProdutoCategoriaDTO produtoCategoria) {
         produtoCategoriaService.validate(produtoCategoria);
-        if (!produtoCategoriaRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        ProdutoCategoriaModel produtoCategoriaModel = new ProdutoCategoriaModel();
-        produtoCategoriaModel.setId(id);
-        produtoCategoriaModel.setNome(produtoCategoria.nome());
-        ProdutoCategoriaModel salvo = produtoCategoriaRepository.save(produtoCategoriaModel);
-        return ResponseEntity.ok().body(salvo);
+        return produtoCategoriaService.atualizar(id, produtoCategoria)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
      * Retorna todas as categorias de produto cadastradas.
      */
     @GetMapping("/listar")
-    public Iterable<ProdutoCategoriaModel> listarProdutoCategoria() {
-        return produtoCategoriaRepository.findAll();
+    public ResponseEntity<List<ProdutoCategoriaModel>> listarProdutoCategoria() {
+        return ResponseEntity.ok(produtoCategoriaService.listar());
     }
 
     /**
      * Busca uma categoria pelo seu identificador.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ProdutoCategoriaModel> getProdutoCategoria(@PathVariable Long id) {
-        return produtoCategoriaRepository.findById(id)
+    public ResponseEntity<ProdutoCategoriaModel> getProdutoCategoria(@PathVariable long id) {
+        return produtoCategoriaService.buscarPorId(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
      * Remove uma categoria pelo identificador se existir.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarProdutoCategoria(@PathVariable Long id) {
-        return produtoCategoriaRepository.findById(id)
-                .map(produtoCategoria -> {
-                    produtoCategoriaRepository.deleteById(id);
-                    return ResponseEntity.noContent().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Void> deletarProdutoCategoria(@PathVariable long id) {
+        boolean removido = produtoCategoriaService.deletar(id);
+        if (!removido) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -48,7 +48,7 @@ public class UsuarioController {
      */
     @GetMapping("/listar")
     public ResponseEntity<List<UsuarioModel>> listarUsuarios() {
-        return ResponseEntity.ok(usuarioService.listarTodos());
+        return ResponseEntity.ok(usuarioService.listar());
     }
 
     /**
