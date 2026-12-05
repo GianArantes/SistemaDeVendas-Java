@@ -7,7 +7,7 @@
 
 package br.com.sistema_de_vendas.models;
 
-import java.util.UUID;
+import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -30,8 +30,8 @@ import lombok.NoArgsConstructor;
 public class VendaItemModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "venda_id", nullable = false)
@@ -49,23 +49,23 @@ public class VendaItemModel {
     private Integer quantidade;
 
     @Column(nullable = false)
-    private Double precoUnitario;
+    private BigDecimal precoUnitario;
 
     @Column(nullable = false)
-    private Double valorBruto;
+    private BigDecimal valorBruto;
 
     @Column(nullable = false)
-    private Double descontoPercentual;
+    private BigDecimal descontoPercentual;
 
     @Column(nullable = false)
-    private Double valorLiquido;
+    private BigDecimal valorLiquido;
 
     @Column(nullable = false)
-    private Double valorIpi;
+    private BigDecimal valorIpi;
 
     @Column(nullable = false)
-    private Double valorSt;
+    private BigDecimal valorSt;
 
     @Column(nullable = false)
-    private Double custoUnitarioCliente;
+    private BigDecimal custoUnitarioCliente;
 }

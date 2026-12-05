@@ -7,8 +7,10 @@
 
 package br.com.sistema_de_vendas.controllers;
 
+import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,8 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sistema_de_vendas.DTOs.NcmEstadoDTO;
 import br.com.sistema_de_vendas.models.NcmEstadoModel;
-import br.com.sistema_de_vendas.repositories.NcmEstadoRepository;
-import br.com.sistema_de_vendas.repositories.NcmRepository;
 import br.com.sistema_de_vendas.services.NcmEstadoService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -32,21 +32,15 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class NcmEstadoController {
 
-    private final NcmEstadoRepository ncmEstadoRepository;
-    private final NcmRepository ncmRepository;
     private final NcmEstadoService ncmEstadoService;
 
     /**
      * Cadastra um estado de NCM com alíquota e referência ao NCM.
      */
     @PostMapping
-    public void cadastrarNcmEstado(@Valid @RequestBody NcmEstadoDTO ncmEstado) {
-        ncmEstadoService.validate(ncmEstado);
-        NcmEstadoModel ncmEstadoModel = new NcmEstadoModel();
-        ncmEstadoModel.setNcm(ncmRepository.findById(ncmEstado.ncmId()).orElse(null));
-        ncmEstadoModel.setEstado(ncmEstado.estado());
-        ncmEstadoModel.setAliquota(ncmEstado.aliquota());
-        ncmEstadoRepository.save(ncmEstadoModel);
+    public ResponseEntity<NcmEstadoModel> cadastrarNcmEstado(@Valid @RequestBody NcmEstadoDTO ncmEstado) {
+        NcmEstadoModel salvo = ncmEstadoService.cadastrar(ncmEstado);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
     /**
@@ -55,16 +49,9 @@ public class NcmEstadoController {
     @PutMapping("/{id}")
     public ResponseEntity<NcmEstadoModel> atualizarNcmEstado(@Valid @PathVariable UUID id,
             @RequestBody NcmEstadoDTO ncmEstado) {
-        ncmEstadoService.validate(ncmEstado);
-        return ncmEstadoRepository.findById(id)
-                .map(ncmEstadoModel -> {
-                    ncmEstadoModel.setNcm(ncmRepository.findById(ncmEstado.ncmId()).orElse(null));
-                    ncmEstadoModel.setEstado(ncmEstado.estado());
-                    ncmEstadoModel.setAliquota(ncmEstado.aliquota());
-                    ncmEstadoRepository.save(ncmEstadoModel);
-                    return ResponseEntity.ok().body(ncmEstadoModel);
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return ncmEstadoService.atualizar(id, ncmEstado)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
@@ -72,11 +59,9 @@ public class NcmEstadoController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletarUsuario(@PathVariable UUID id) {
-        return ncmEstadoRepository.findById(id)
-                .map(ncmEstado -> {
-                    ncmEstadoRepository.deleteById(id);
-                    return ResponseEntity.noContent().<Void>build();
-                }).orElse(ResponseEntity.notFound().build());
+        return ncmEstadoService.deletar(id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 
     /**
@@ -84,7 +69,7 @@ public class NcmEstadoController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<NcmEstadoModel> buscarPorId(@PathVariable UUID id) {
-        return ncmEstadoRepository.findById(id)
+        return ncmEstadoService.buscarPorId(id)
                 .map(ncmEstado -> ResponseEntity.ok().body(ncmEstado))
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -93,7 +78,7 @@ public class NcmEstadoController {
      * Lista todos os estados de um NCM ordenados por nome do estado.
      */
     @GetMapping("/listar/{id}")
-    public Iterable<NcmEstadoModel> listarNcmsEstados(@PathVariable UUID id) {
-        return ncmEstadoRepository.findByNcmIdOrderByEstadoAsc(id);
+    public ResponseEntity<List<NcmEstadoModel>> listarNcmsEstados(@PathVariable UUID id) {
+        return ResponseEntity.ok(ncmEstadoService.listar(id));
     }
 }

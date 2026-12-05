@@ -7,9 +7,11 @@
 
 package br.com.sistema_de_vendas.DTOs;
 
+import java.math.BigDecimal;
+
 public record VendaItemDTO(
     Long produtoId,
     Integer quantidade,
-    Double descontoPercentual
+    BigDecimal descontoPercentual
 ) {
 }

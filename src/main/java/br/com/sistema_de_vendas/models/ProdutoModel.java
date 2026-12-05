@@ -6,6 +6,8 @@
  */
 
 package br.com.sistema_de_vendas.models;
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,8 +22,8 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @NoArgsConstructor
+@AllArgsConstructor 
 @Data
-@AllArgsConstructor
 @Table(name = "produtos")
 public class ProdutoModel {
 
@@ -46,11 +48,11 @@ public class ProdutoModel {
     @Column(nullable = false)
     private Integer qtdPorEmbalagem;
 
-    @Column(nullable = false)
-    private Double ipi;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal ipi;
 
-    @Column(nullable = false)
-    private Double peso;
+    @Column(nullable = false, precision = 10, scale = 3)
+    private BigDecimal peso;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "ncm_id", nullable = false)

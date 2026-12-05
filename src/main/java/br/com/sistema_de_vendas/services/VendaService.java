@@ -7,6 +7,8 @@
 
 package br.com.sistema_de_vendas.services;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -57,9 +59,10 @@ public class VendaService {
             throw new BusinessException("ID_TABELA_PRECO_OBRIGATORIO");
         }
         assertNotBlank(dto.frete(), "frete");
-        if (dto.itens() == null || dto.itens().isEmpty()) {
-            throw new BusinessException("VENDA_DEVE_CONTER_ITENS");
-        }
+
+        // if (dto.itens() == null || dto.itens().isEmpty()) {
+        //     throw new BusinessException("VENDA_DEVE_CONTER_ITENS");
+        // }
 
         if (dto.frete().equalsIgnoreCase("FOB")) {
             TransportadoraDTO transportadora = dto.transportadora();
@@ -89,9 +92,9 @@ public class VendaService {
             venda.setTransportadoraPlaca(dto.transportadora().placa());
         }
 
-        double somaProdutos = 0d;
-        double somaIpi = 0d;
-        double somaSt = 0d;
+        BigDecimal somaProdutos = BigDecimal.ZERO;
+        BigDecimal somaIpi = BigDecimal.ZERO;
+        BigDecimal somaSt = BigDecimal.ZERO;
 
         for (VendaItemDTO itemDto : dto.itens()) {
             if (itemDto.produtoId() == null) {
@@ -100,7 +103,8 @@ public class VendaService {
             if (itemDto.quantidade() == null || itemDto.quantidade() <= 0) {
                 throw new BusinessException("QUANTIDADE_INVALIDA");
             }
-            if (itemDto.descontoPercentual() == null || itemDto.descontoPercentual() < 0 || itemDto.descontoPercentual() > 100) {
+            if (itemDto.descontoPercentual() == null || itemDto.descontoPercentual().compareTo(BigDecimal.valueOf(100)) < 0
+                    || itemDto.descontoPercentual().compareTo(BigDecimal.valueOf(100)) > 0) {
                 throw new BusinessException("PERCENTUAL_DE_DESCONTO_INVALIDO");
             }
 
@@ -112,22 +116,25 @@ public class VendaService {
                     .orElseThrow(() -> new BusinessException("PRECO_DO_PRODUTO_NAO_ENCONTRADO"));
 
             NcmEstadoModel ncmEstado = ncmEstadoRepository
-                    .findByNcmCodigoAndEstadoIgnoreCase(produto.getNcm().getCodigo(), cliente.getEnderecoEntrega().getEstado())
+                    .findByNcmCodigoAndEstadoIgnoreCase(produto.getNcm().getCodigo(),
+                            cliente.getEnderecoEntrega().getEstado())
                     .orElseThrow(() -> new BusinessException("ALIQUOTA_ST_NAO_ENCONTRADA"));
 
             double quantidade = itemDto.quantidade();
-            double precoUnitario = precoModel.getPreco();
-            double valorBruto = precoUnitario * quantidade;
-            double desconto = itemDto.descontoPercentual() / 100d;
-            double valorLiquido = valorBruto * (1d - desconto);
-            double ipi = valorLiquido * (produto.getIpi() / 100d);
-            double st = valorLiquido * (ncmEstado.getAliquota().doubleValue() / 100d);
+            BigDecimal precoUnitario = precoModel.getPreco();
+            BigDecimal valorBruto = precoUnitario.multiply(BigDecimal.valueOf(quantidade));
+            BigDecimal desconto = itemDto.descontoPercentual().divide(BigDecimal.valueOf(100));
+            BigDecimal valorLiquido = valorBruto.multiply(BigDecimal.valueOf(1).subtract(desconto));
+            BigDecimal ipi = valorLiquido
+                    .multiply(produto.getIpi()).divide(BigDecimal.valueOf(100));
+            BigDecimal st = valorLiquido.multiply(ncmEstado.getAliquota().divide(BigDecimal.valueOf(100)));
 
             if (produto.getQtdPorEmbalagem() == null || produto.getQtdPorEmbalagem() == 0) {
                 throw new BusinessException("QTD_POR_EMBALAGEM_INVALIDA");
             }
-            double totalComImpostos = valorLiquido + ipi + st;
-            double custoUnitarioCliente = totalComImpostos / produto.getQtdPorEmbalagem();
+            BigDecimal totalComImpostos = valorLiquido.add(ipi).add(st);
+            BigDecimal custoUnitarioCliente = totalComImpostos.divide(
+            BigDecimal.valueOf(produto.getQtdPorEmbalagem()),2,RoundingMode.HALF_UP);
 
             VendaItemModel item = new VendaItemModel();
             item.setVenda(venda);
@@ -143,15 +150,15 @@ public class VendaService {
             item.setCustoUnitarioCliente(custoUnitarioCliente);
 
             venda.getItens().add(item);
-            somaProdutos += valorLiquido;
-            somaIpi += ipi;
-            somaSt += st;
+            somaProdutos = somaProdutos.add(valorLiquido);
+            somaIpi = somaIpi.add(ipi);
+            somaSt = somaSt.add(st);
         }
 
         venda.setValorProdutos(somaProdutos);
         venda.setValorIpi(somaIpi);
         venda.setValorSt(somaSt);
-        venda.setValorGeral(somaProdutos + somaIpi + somaSt);
+        venda.setValorGeral(somaProdutos.add(somaIpi).add(somaSt));
 
         return vendaRepository.save(venda);
     }

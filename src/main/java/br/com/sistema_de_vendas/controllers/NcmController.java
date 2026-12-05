@@ -50,7 +50,6 @@ public class NcmController {
     @PutMapping("/{id}")
     public ResponseEntity<NcmModel> atualizarNcm(@PathVariable UUID id,
             NcmDTO ncm) {
-        ncmService.validate(ncm);
         return ncmService.atualizar(id, ncm)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());

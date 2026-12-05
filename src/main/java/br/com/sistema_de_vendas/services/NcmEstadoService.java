@@ -8,20 +8,78 @@
 package br.com.sistema_de_vendas.services;
 
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import br.com.sistema_de_vendas.DTOs.NcmEstadoDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.models.NcmEstadoModel;
+import br.com.sistema_de_vendas.repositories.NcmEstadoRepository;
+import br.com.sistema_de_vendas.repositories.NcmRepository;
+import lombok.RequiredArgsConstructor;
 
 import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
 @Service
+@RequiredArgsConstructor 
 public class NcmEstadoService {
+
+    private final NcmRepository ncmRepository;
+    private final NcmEstadoRepository ncmEstadoRepository;
+
+    @Transactional 
+    public NcmEstadoModel cadastrar(NcmEstadoDTO ncmEstado) {
+        validate(ncmEstado);
+        NcmEstadoModel ncmEstadoModel = new NcmEstadoModel();
+        ncmEstadoModel.setNcm(ncmRepository.findById(ncmEstado.ncmId()).orElse(null));
+        ncmEstadoModel.setEstado(ncmEstado.estado());
+        ncmEstadoModel.setAliquota(ncmEstado.aliquota());
+        ncmEstadoRepository.save(ncmEstadoModel);
+        return ncmEstadoModel;
+    }
+
+
+    @Transactional 
+    public Optional<NcmEstadoModel> atualizar(UUID id, NcmEstadoDTO ncmEstado) {
+        validate(ncmEstado);
+        return ncmEstadoRepository.findById(id)
+                .map(ncmEstadoModel -> {
+                    ncmEstadoModel.setNcm(ncmRepository.findById(ncmEstado.ncmId()).orElse(null));
+                    ncmEstadoModel.setEstado(ncmEstado.estado());
+                    ncmEstadoModel.setAliquota(ncmEstado.aliquota());
+                    return ncmEstadoRepository.save(ncmEstadoModel);
+                });
+    }
+
+
+    @Transactional(readOnly = true)
+    public Optional<NcmEstadoModel> buscarPorId(UUID id) {
+        return ncmEstadoRepository.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<NcmEstadoModel> listar(UUID ncmId) {
+        return ncmEstadoRepository.findByNcmIdOrderByEstadoAsc(ncmId);
+    }
+
+    @Transactional 
+    public boolean deletar(UUID id) {
+        if (!ncmEstadoRepository.existsById(id)) {
+            return false;
+        }
+        ncmEstadoRepository.deleteById(id);
+        return true;
+    }
+
 
     /**
      * Valida os dados de alíquota de um NCM por estado.
      */
     public void validate(NcmEstadoDTO dto) {
         if (dto.ncmId() == null) {
-            throw new br.com.sistema_de_vendas.Exception.BusinessException("ncmId não pode ser nulo");
+            throw new BusinessException("ncmId não pode ser nulo");
         }
         assertValidUUID(dto.ncmId().toString(), "ncmId");
         assertNotBlank(dto.estado(), "estado");

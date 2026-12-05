@@ -8,7 +8,6 @@
 package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.TabelaPrecoDTO;
+import br.com.sistema_de_vendas.DTOs.TabelaPrecoResponseDTO;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import br.com.sistema_de_vendas.services.TabelaPrecoService;
 import jakarta.validation.Valid;
@@ -50,7 +50,7 @@ public class TabelaPrecoController {
      * Atualiza os dados de uma tabela de preço existente.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<TabelaPrecoModel> atualizar(@PathVariable UUID id, @Valid @RequestBody TabelaPrecoDTO dto) {
+    public ResponseEntity<TabelaPrecoModel> atualizar(@PathVariable Long id, @Valid @RequestBody TabelaPrecoDTO dto) {
         tabelaPrecoService.validate(dto);
         return tabelaPrecoService.atualizar(id, dto)
         .map(ResponseEntity::ok)
@@ -61,7 +61,7 @@ public class TabelaPrecoController {
      * Busca uma tabela de preço por seu identificador.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<TabelaPrecoModel> buscarPorId(@PathVariable UUID id) {
+    public ResponseEntity<TabelaPrecoResponseDTO> buscarPorId(@PathVariable Long id) {
         return tabelaPrecoService.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -70,7 +70,7 @@ public class TabelaPrecoController {
      * Retorna todas as tabelas de preço cadastradas.
      */
     @GetMapping("/listar")
-    public ResponseEntity<List<TabelaPrecoModel>> listar() { 
+    public ResponseEntity<List<TabelaPrecoResponseDTO>> listar() { 
         return ResponseEntity.ok(tabelaPrecoService.listarTodos());
     }
 
@@ -78,7 +78,7 @@ public class TabelaPrecoController {
      * Deleta uma tabela de preço pelo identificador.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         tabelaPrecoService.deletar(id);
         return ResponseEntity.ok().build();
     }

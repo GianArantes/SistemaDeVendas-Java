@@ -7,11 +7,10 @@
 
 package br.com.sistema_de_vendas.DTOs;
 
-
-import java.util.UUID;
+import java.math.BigDecimal;
 
 public record ProdutoTabelaPrecoDTO(
-    UUID id,
+    Long tabelaPrecoId,
     Long produtoId, // ID do produto original
-    Double preco // Exemplo de campo que costuma ter em tabelas de preço
+    BigDecimal preco // Exemplo de campo que costuma ter em tabelas de preço
 ) {}

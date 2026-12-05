@@ -13,7 +13,7 @@ import java.util.UUID;
 public record VendaDTO(
     UUID vendedorId,
     String clienteCnpj,
-    UUID tabelaPrecoId,
+    Long tabelaPrecoId,
     String frete,
     TransportadoraDTO transportadora,
     List<VendaItemDTO> itens

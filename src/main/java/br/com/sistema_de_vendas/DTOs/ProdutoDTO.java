@@ -7,6 +7,8 @@
 
 package br.com.sistema_de_vendas.DTOs;
 
+import java.math.BigDecimal;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import jakarta.validation.constraints.NotBlank;
@@ -20,10 +22,10 @@ public record ProdutoDTO(
         String refNf,
         
         @JsonFormat(shape = JsonFormat.Shape.STRING)
-        Double peso,
+        BigDecimal peso,
         
         @JsonFormat(shape = JsonFormat.Shape.STRING)
-        Double ipi,
+        BigDecimal ipi,
         
         @JsonFormat(shape = JsonFormat.Shape.STRING)
         Integer qtdPorEmbalagem,

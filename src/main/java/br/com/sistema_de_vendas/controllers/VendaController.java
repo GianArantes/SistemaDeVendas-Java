@@ -58,40 +58,38 @@ public class VendaController {
         TransportadoraDTO transportadora = null;
         if (venda.getTransportadoraNome() != null) {
             transportadora = new TransportadoraDTO(
-                venda.getTransportadoraNome(),
-                venda.getTransportadoraCnpj(),
-                venda.getTransportadoraPlaca()
-            );
+                    venda.getTransportadoraNome(),
+                    venda.getTransportadoraCnpj(),
+                    venda.getTransportadoraPlaca());
         }
 
         return new VendaResponseDTO(
-            venda.getId(),
-            venda.getVendedorId(),
-            venda.getCliente().getCnpj(),
-            venda.getTabelaPreco().getId(),
-            venda.getFrete(),
-            transportadora,
-            venda.getValorProdutos(),
-            venda.getValorIpi(),
-            venda.getValorSt(),
-            venda.getValorGeral(),
-            venda.getItens().stream()
-                .map(this::toItemResponse)
-                .collect(Collectors.toList())
-        );
+                venda.getId(),
+                venda.getVendedorId(),
+                venda.getCliente().getCnpj(),
+                venda.getTabelaPreco().getId(),
+                venda.getFrete(),
+                transportadora,
+                venda.getValorProdutos().doubleValue() + venda.getValorIpi().doubleValue()
+                        + venda.getValorSt().doubleValue(),
+                venda.getValorIpi().doubleValue(),
+                venda.getValorSt().doubleValue(),
+                venda.getValorGeral().doubleValue(),
+                venda.getItens().stream()
+                        .map(this::toItemResponse)
+                        .collect(Collectors.toList()));
     }
 
     private VendaItemResponseDTO toItemResponse(VendaItemModel item) {
         return new VendaItemResponseDTO(
-            item.getProduto().getId(),
-            item.getQuantidade(),
-            item.getPrecoUnitario(),
-            item.getValorBruto(),
-            item.getDescontoPercentual(),
-            item.getValorLiquido(),
-            item.getValorIpi(),
-            item.getValorSt(),
-            item.getCustoUnitarioCliente()
-        );
+                item.getProduto().getId(),
+                item.getQuantidade(),
+                item.getPrecoUnitario(),
+                item.getValorBruto(),
+                item.getDescontoPercentual(),
+                item.getValorLiquido(),
+                item.getValorIpi(),
+                item.getValorSt(),
+                item.getCustoUnitarioCliente());
     }
 }

@@ -7,7 +7,8 @@
 
 package br.com.sistema_de_vendas.models;
 
-import java.util.UUID;
+
+import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -30,8 +31,8 @@ import lombok.NoArgsConstructor;
 public class ProdutoTabelaPrecoModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "produto_id", nullable = false)
@@ -42,6 +43,6 @@ public class ProdutoTabelaPrecoModel {
     private TabelaPrecoModel tabelaPreco;
 
     @Column(nullable = false)
-    private Double preco;
+    private BigDecimal preco;
 
 }

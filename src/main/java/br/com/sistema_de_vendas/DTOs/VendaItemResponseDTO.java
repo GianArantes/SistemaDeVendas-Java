@@ -7,15 +7,17 @@
 
 package br.com.sistema_de_vendas.DTOs;
 
+import java.math.BigDecimal;
+
 public record VendaItemResponseDTO(
     Long produtoId,
     Integer quantidade,
-    Double precoUnitario,
-    Double valorBruto,
-    Double descontoPercentual,
-    Double valorLiquido,
-    Double valorIpi,
-    Double valorSt,
-    Double custoUnitarioCliente
+    BigDecimal precoUnitario,
+    BigDecimal valorBruto,
+    BigDecimal descontoPercentual,
+    BigDecimal valorLiquido,
+    BigDecimal valorIpi,
+    BigDecimal valorSt,
+    BigDecimal custoUnitarioCliente
 ) {
 }

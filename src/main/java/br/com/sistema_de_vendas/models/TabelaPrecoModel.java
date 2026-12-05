@@ -10,7 +10,6 @@ package br.com.sistema_de_vendas.models;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import br.com.sistema_de_vendas.models.Enum.TabelaStatus;
 import jakarta.persistence.CascadeType;
@@ -34,8 +33,8 @@ import lombok.NoArgsConstructor;
 public class TabelaPrecoModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Column(nullable = false, length = 200)
     private String nomeTabela;

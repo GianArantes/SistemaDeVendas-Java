@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.UUID;
 
 public record VendaResponseDTO(
-    UUID id,
+    Long id,
     UUID vendedorId,
     String clienteCnpj,
-    UUID tabelaPrecoId,
+    Long tabelaPrecoId,
     String frete,
     TransportadoraDTO transportadora,
     Double valorProdutos,

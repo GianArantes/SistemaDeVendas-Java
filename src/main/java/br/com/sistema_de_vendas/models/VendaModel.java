@@ -7,6 +7,7 @@
 
 package br.com.sistema_de_vendas.models;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -34,8 +35,8 @@ import lombok.NoArgsConstructor;
 public class VendaModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Column(nullable = false)
     private UUID vendedorId;
@@ -64,14 +65,14 @@ public class VendaModel {
     private List<VendaItemModel> itens = new ArrayList<>();
 
     @Column(nullable = false)
-    private Double valorProdutos;
+    private BigDecimal valorProdutos;
 
     @Column(nullable = false)
-    private Double valorIpi;
+    private BigDecimal valorIpi;
 
     @Column(nullable = false)
-    private Double valorSt;
+    private BigDecimal valorSt;
 
     @Column(nullable = false)
-    private Double valorGeral;
+    private BigDecimal valorGeral;
 }

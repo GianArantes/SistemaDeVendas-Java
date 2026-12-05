@@ -26,7 +26,7 @@ import br.com.sistema_de_vendas.repositories.ProdutoCategoriaRepository;
 import br.com.sistema_de_vendas.repositories.ProdutoLitragemRepository;
 import br.com.sistema_de_vendas.repositories.ProdutoRepository;
 import lombok.RequiredArgsConstructor;
-
+import java.math.BigDecimal;
 import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
 @Service
@@ -95,10 +95,10 @@ public class ProdutoService {
         }
         assertNotBlank(dto.nome(), "nome");
         assertNotBlank(dto.refNf(), "refNf");
-        if (dto.peso() == null || dto.peso() <= 0) {
+        if (dto.peso() == null || dto.peso().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidationException("peso deve ser maior que zero");
         }
-        if (dto.ipi() == null || dto.ipi() < 0) {
+        if (dto.ipi() == null || dto.ipi().compareTo(BigDecimal.ZERO) < 0) {
             throw new ValidationException("ipi não pode ser negativo");
         }
         if (dto.qtdPorEmbalagem() == null || dto.qtdPorEmbalagem() <= 0) {

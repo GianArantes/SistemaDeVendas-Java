@@ -10,7 +10,7 @@ package br.com.sistema_de_vendas.services;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.sistema_de_vendas.DTOs.TabelaPrecoDTO;
-import br.com.sistema_de_vendas.Exception.ValidationException;
+import br.com.sistema_de_vendas.DTOs.TabelaPrecoResponseDTO;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import br.com.sistema_de_vendas.models.Enum.TabelaStatus;
 import br.com.sistema_de_vendas.repositories.TabelaPrecoRepository;
@@ -18,9 +18,9 @@ import lombok.RequiredArgsConstructor;
 
 import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor 
@@ -34,34 +34,37 @@ public class TabelaPrecoService {
         validate(dto);
         TabelaPrecoModel model = new TabelaPrecoModel();
         model.setNomeTabela(dto.nomeTabela());
-        model.setDataCriacao(dto.dataCriacao());
+        model.setDataCriacao(LocalDate.now());
         model.setStatus(resolverStatusNaCriacao(dto.status()));
         return tabelaPrecoRepository.save(model);
     }
 
-    public Optional<TabelaPrecoModel> atualizar(UUID id, TabelaPrecoDTO dto) {
+    public Optional<TabelaPrecoModel> atualizar(Long id, TabelaPrecoDTO dto) {
         validate(dto);
         return tabelaPrecoRepository.findById(id)
         .map(tabelaExistente -> {
             tabelaExistente.setNomeTabela(dto.nomeTabela());
-            tabelaExistente.setDataCriacao(dto.dataCriacao());
             tabelaExistente.setStatus(TabelaStatus.valueOf(dto.status().toUpperCase()));
             return tabelaPrecoRepository.save(tabelaExistente);
         });
     }
 
     @Transactional(readOnly = true)
-    public Optional<TabelaPrecoModel> buscarPorId(UUID id) {
-        return tabelaPrecoRepository.findById(id);
+    public Optional<TabelaPrecoResponseDTO> buscarPorId(Long id) {
+        return tabelaPrecoRepository.findById(id)
+        .map(TabelaPrecoResponseDTO::fromModel);
     }
 
     @Transactional(readOnly = true)
-    public List<TabelaPrecoModel> listarTodos() {
-        return tabelaPrecoRepository.findAll();
+    public List<TabelaPrecoResponseDTO> listarTodos() {
+        return tabelaPrecoRepository.findAll()
+        .stream()
+        .map(TabelaPrecoResponseDTO::fromModel)
+        .toList();
     }
 
     @Transactional
-    public boolean deletar(UUID id) {
+    public boolean deletar(Long id) {
         if(!tabelaPrecoRepository.existsById(id)) {
             return false;
         }
@@ -75,11 +78,11 @@ public class TabelaPrecoService {
      */
     public void validate(TabelaPrecoDTO dto) {
         assertNotBlank(dto.nomeTabela(), "nomeTabela");
-        if (dto.dataCriacao() == null) {
-            throw new ValidationException("dataCriacao é obrigatória");
+        if (dto.status() != null && !dto.status().isBlank()) {
+            String normalizado = dto.status().trim().toUpperCase();
+            assertValidEnum(normalizado, TabelaStatus.class, "status");
         }
-        assertNotBlank(dto.status(), "status");
-        assertValidEnum(dto.status(), TabelaStatus.class, "status");
+
     }
 
 
