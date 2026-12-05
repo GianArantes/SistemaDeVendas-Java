@@ -7,6 +7,8 @@
 
 package br.com.sistema_de_vendas.controllers;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sistema_de_vendas.DTOs.ProdutoLitragemDTO;
 import br.com.sistema_de_vendas.models.ProdutoLitragemModel;
-import br.com.sistema_de_vendas.repositories.ProdutoLitragemRepository;
 import br.com.sistema_de_vendas.services.ProdutoLitragemService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -29,7 +30,6 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class ProdutoLitragemController {
 
-    private final ProdutoLitragemRepository produtoLitragemRepository;
     private final  ProdutoLitragemService produtoLitragemService;
 
     /**
@@ -38,10 +38,7 @@ public class ProdutoLitragemController {
     @PostMapping
     public ResponseEntity<ProdutoLitragemModel> cadastrarProdutoLitragem(
             @Valid @RequestBody ProdutoLitragemDTO produtoLitragem) {
-        produtoLitragemService.validate(produtoLitragem);
-        ProdutoLitragemModel produtoLitragemModel = new ProdutoLitragemModel();
-        produtoLitragemModel.setNome(produtoLitragem.nome());
-        ProdutoLitragemModel salvo = produtoLitragemRepository.save(produtoLitragemModel);
+        ProdutoLitragemModel salvo = produtoLitragemService.cadastrar(produtoLitragem);
         return ResponseEntity.status(201).body(salvo);
     }
 
@@ -51,14 +48,7 @@ public class ProdutoLitragemController {
     @PutMapping("/{id}")
     public ResponseEntity<ProdutoLitragemModel> atualizarProdutoLitragem(@PathVariable Long id,
             @Valid @RequestBody ProdutoLitragemDTO produtoLitragem) {
-        produtoLitragemService.validate(produtoLitragem);
-        if (!produtoLitragemRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        ProdutoLitragemModel produtoLitragemModel = new ProdutoLitragemModel();
-        produtoLitragemModel.setId(id);
-        produtoLitragemModel.setNome(produtoLitragem.nome());
-        ProdutoLitragemModel salvo = produtoLitragemRepository.save(produtoLitragemModel);
+        ProdutoLitragemModel salvo = produtoLitragemService.atualizar(id, produtoLitragem);
         return ResponseEntity.ok().body(salvo);
     }
 
@@ -66,17 +56,17 @@ public class ProdutoLitragemController {
      * Lista todas as litragems de produto existentes.
      */
     @GetMapping("/listar")
-    public Iterable<ProdutoLitragemModel> listarProdutoLitragem() {
-        return produtoLitragemRepository.findAll();
+    public List<ProdutoLitragemModel> listar() {
+        return produtoLitragemService.listar();
     }
 
     /**
      * Busca uma litragem pelo identificador.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ProdutoLitragemModel> getProdutoLitragem(@PathVariable Long id) {
-        return produtoLitragemRepository.findById(id)
-                .map(ResponseEntity::ok)
+    public ResponseEntity<ProdutoLitragemModel> get(@PathVariable Long id) {
+             return produtoLitragemService.findById(id)
+                .map(modelo -> ResponseEntity.ok().body(modelo))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -85,12 +75,9 @@ public class ProdutoLitragemController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletarProdutoLitragem(@PathVariable Long id) {
-        return produtoLitragemRepository.findById(id)
-                .map(produtoLitragem -> {
-                    produtoLitragemRepository.deleteById(id);
-                    return ResponseEntity.noContent().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return produtoLitragemService.deletar(id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 
 }

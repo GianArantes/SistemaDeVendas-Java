@@ -8,6 +8,8 @@
 package br.com.sistema_de_vendas.models;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,11 +21,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Data
+@Getter 
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "venda_itens")
@@ -68,4 +70,77 @@ public class VendaItemModel {
 
     @Column(nullable = false)
     private BigDecimal custoUnitarioCliente;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setVenda(VendaModel venda) {
+        this.venda = venda;
+    }
+
+    public void setProduto(ProdutoModel produto) {
+        this.produto = produto;
+    }
+
+    public void setProdutoTabelaPreco(ProdutoTabelaPrecoModel produtoTabelaPreco) {
+        this.produtoTabelaPreco = produtoTabelaPreco;
+    }
+
+    public void setQuantidade(Integer quantidade) {
+        this.quantidade = quantidade;
+    }
+
+public void setPrecoUnitario(BigDecimal precoUnitario) {
+        if (precoUnitario != null) {
+            this.precoUnitario = precoUnitario;
+        } else if (this.produtoTabelaPreco != null) {
+            this.precoUnitario = this.produtoTabelaPreco.getPreco();
+        } else {
+            this.precoUnitario = null;
+        }
+    }
+
+    public void setValorBruto(BigDecimal valorBruto) {
+        if (quantidade == null || precoUnitario == null) {
+            this.valorBruto = null;
+            return;
+        }
+
+        BigDecimal cem = BigDecimal.valueOf(100);
+        BigDecimal desconto = descontoPercentual != null ? descontoPercentual : BigDecimal.ZERO;
+        BigDecimal fatorDesconto = BigDecimal.ONE.subtract(desconto.divide(cem, MathContext.DECIMAL128));
+        BigDecimal ipi = produto != null ? produto.getIpi() : BigDecimal.ZERO;
+        ipi = BigDecimal.ONE.add(ipi.divide(cem, MathContext.DECIMAL128));
+
+        this.valorBruto = BigDecimal.valueOf(quantidade)
+                .multiply(precoUnitario)
+                .multiply(fatorDesconto)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public void setDescontoPercentual(BigDecimal descontoPercentual) {
+        this.descontoPercentual = descontoPercentual;
+    }
+
+    public void setValorLiquido(BigDecimal valorLiquido) {
+        this.valorLiquido = valorLiquido;
+    }
+
+    public void setValorIpi(BigDecimal valorIpi) {
+        this.valorIpi = valorIpi;
+    }
+
+    public void setValorSt(BigDecimal valorSt) {
+        this.valorSt = valorSt;
+    }
+
+    public void setCustoUnitarioCliente(BigDecimal custoUnitarioCliente) {
+        this.custoUnitarioCliente = custoUnitarioCliente;
+    }
+
+
+    
+
+
 }

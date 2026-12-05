@@ -8,11 +8,13 @@
 package br.com.sistema_de_vendas.models;
 import java.util.UUID;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -35,5 +37,8 @@ public class NcmModel {
 
     @Column(nullable = false, length = 255)
     private String descricao;
+
+    @OneToMany(mappedBy = "ncm-estado", cascade = CascadeType.ALL, orphanRemoval = true)
+    private UUID ncmEstado;
 
 }
