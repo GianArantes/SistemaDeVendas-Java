@@ -5,11 +5,14 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import br.com.sistema_de_vendas.DTOs.OrcamentoDTO;
 import br.com.sistema_de_vendas.DTOs.OrcamentoItemDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.OrcamentoItemModel;
 import br.com.sistema_de_vendas.models.OrcamentoModel;
+import br.com.sistema_de_vendas.models.TabelaPrecoModel;
+import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.repositories.OrcamentoRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -24,77 +27,29 @@ public class OrcamentoService {
 
     @Transactional
     public OrcamentoModel cadastrar(OrcamentoDTO dto) {
-        if (dto.itens() == null || dto.itens().isEmpty()) {
-            throw new BusinessException("O orçamento deve conter ao menos um item");
-        }
-        OrcamentoModel orcamentoModel = new OrcamentoModel();
-        orcamentoModel.setEstado(dto.estado());
-        orcamentoModel.setVendedor(usuarioService.buscarPorId(dto.vendedorId())
-                .orElseThrow(() -> new BusinessException("Vendedor não encontrado")));
-        orcamentoModel.setTabelaPreco(tabelaPrecoService.buscarPorId(dto.tabelaPreco())
-                .orElseThrow(() -> new BusinessException("Tabela de preço não encontrado")));
+        validarItens(dto.itens());
 
-        BigDecimal valorTotalProdutos = BigDecimal.ZERO;
-        BigDecimal impostos = BigDecimal.ZERO;
-        BigDecimal valorTotalBruto = BigDecimal.ZERO;
+        OrcamentoModel orcamento = new OrcamentoModel();
+        aplicarDadosCabecalhoETotais(orcamento, dto);
 
-        for (OrcamentoItemDTO item : dto.itens()) {
-            OrcamentoItemModel itemModel = orcamentoItemService.cadastrar(item, orcamentoModel.getTabelaPreco(),
-                    dto.estado());
-            orcamentoModel.adicionarItem(itemModel);
-            valorTotalProdutos = valorTotalProdutos.add(itemModel.getValorTotalSImpostos());
-            impostos = impostos.add(itemModel.getValorIpi()).add(itemModel.getValorSt());
-            valorTotalBruto = valorTotalBruto.add(itemModel.getValorBruto());
-        }
-        orcamentoModel.setValorTotalProdutos(valorTotalProdutos);
-        orcamentoModel.setImpostos(impostos);
-        orcamentoModel.setValorTotal(valorTotalBruto);
-
-        return orcamentoRepository.save(orcamentoModel);
+        return orcamentoRepository.save(orcamento);
     }
 
     @Transactional
     public OrcamentoModel atualizar(Long id, OrcamentoDTO dto) {
-        if (dto.itens() == null || dto.itens().isEmpty()) {
-            throw new BusinessException("O orçamento deve conter ao menos um item");
-        }
+        validarItens(dto.itens());
 
-        OrcamentoModel orcamentoModel = buscarPorId(id);
+        OrcamentoModel orcamento = buscarPorId(id);
+        orcamento.getItens().clear();
+        aplicarDadosCabecalhoETotais(orcamento, dto);
 
-        orcamentoModel.setEstado(dto.estado());
-        orcamentoModel.setVendedor(usuarioService.buscarPorId(dto.vendedorId())
-                .orElseThrow(() -> new BusinessException("Vendedor não encontrado")));
-        orcamentoModel.setTabelaPreco(tabelaPrecoService.buscarPorId(dto.tabelaPreco())
-                .orElseThrow(() -> new BusinessException("Tabela de preço não encontrada")));
-
-        orcamentoModel.getItens().clear();
-
-        BigDecimal valorTotalProdutos = BigDecimal.ZERO;
-        BigDecimal impostos = BigDecimal.ZERO;
-        BigDecimal valorTotalBruto = BigDecimal.ZERO;
-
-        for (OrcamentoItemDTO item : dto.itens()) {
-            OrcamentoItemModel itemModel = orcamentoItemService.cadastrar(
-                    item,
-                    orcamentoModel.getTabelaPreco(),
-                    dto.estado());
-            orcamentoModel.adicionarItem(itemModel);
-
-            valorTotalProdutos = valorTotalProdutos.add(itemModel.getValorTotalSImpostos());
-            impostos = impostos.add(itemModel.getValorIpi()).add(itemModel.getValorSt());
-            valorTotalBruto = valorTotalBruto.add(itemModel.getValorBruto());
-        }
-
-        orcamentoModel.setValorTotalProdutos(valorTotalProdutos);
-        orcamentoModel.setImpostos(impostos);
-        orcamentoModel.setValorTotal(valorTotalBruto);
-
-        return orcamentoRepository.save(orcamentoModel);
+        return orcamentoRepository.save(orcamento);
     }
 
     @Transactional(readOnly = true)
     public OrcamentoModel buscarPorId(Long id) {
-        return orcamentoRepository.findById(id).orElseThrow(() -> new BusinessException("Orçamento não encontrado"));
+        return orcamentoRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Orçamento não encontrado"));
     }
 
     @Transactional(readOnly = true)
@@ -111,4 +66,40 @@ public class OrcamentoService {
         return true;
     }
 
+    private void validarItens(List<OrcamentoItemDTO> itens) {
+        if (itens == null || itens.isEmpty()) {
+            throw new BusinessException("O orçamento deve conter ao menos um item");
+        }
+    }
+
+    private void aplicarDadosCabecalhoETotais(OrcamentoModel orcamento, OrcamentoDTO dto) {
+        UsuarioModel vendedor = usuarioService.buscarPorId(dto.vendedorId())
+                .orElseThrow(() -> new BusinessException("Vendedor não encontrado"));
+
+        TabelaPrecoModel tabelaPreco = tabelaPrecoService.buscarPorId(dto.tabelaPreco())
+                .orElseThrow(() -> new BusinessException("Tabela de preço não encontrada"));
+
+        orcamento.setEstado(dto.estado());
+        orcamento.setDesconto(dto.desconto());
+        orcamento.setVendedor(vendedor);
+        orcamento.setTabelaPreco(tabelaPreco);
+        orcamento.setDesconto(dto.desconto());
+
+        BigDecimal valorTotalProdutos = BigDecimal.ZERO;
+        BigDecimal impostos = BigDecimal.ZERO;
+        BigDecimal valorTotalBruto = BigDecimal.ZERO;
+
+        for (OrcamentoItemDTO itemDto : dto.itens()) {
+            OrcamentoItemModel itemModel = orcamentoItemService.montarItem(dto.desconto(), itemDto, tabelaPreco, dto.estado());
+            orcamento.adicionarItem(itemModel);
+
+            valorTotalProdutos = valorTotalProdutos.add(itemModel.getValorTotalSemImpostos());
+            impostos = impostos.add(itemModel.getValorIpi()).add(itemModel.getValorSt());
+            valorTotalBruto = valorTotalBruto.add(itemModel.getValorBruto());
+        }
+
+        orcamento.setValorTotalProdutos(valorTotalProdutos);
+        orcamento.setImpostos(impostos);
+        orcamento.setValorTotal(valorTotalBruto);
+    }
 }

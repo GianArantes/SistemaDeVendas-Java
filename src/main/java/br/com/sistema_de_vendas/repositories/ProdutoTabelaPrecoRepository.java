@@ -28,5 +28,6 @@ public interface ProdutoTabelaPrecoRepository extends JpaRepository<ProdutoTabel
             WHERE ptp.tabelaPreco.id = :tabelaPrecoId
             """)
     List<ProdutoTabelaPrecoModel> findByTabelaPrecoIdComProduto(@Param("tabelaPrecoId") Long tabelaPrecoId);
+    boolean existsByProduto_IdAndTabelaPreco_Id(Long produtoId, Long tabelaPrecoId);
 
 }

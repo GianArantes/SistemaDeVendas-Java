@@ -30,25 +30,29 @@ public class ProdutoTabelaPrecoService {
     private final ProdutoRepository produtoRepository;
     private final TabelaPrecoRepository tabelaPrecoRepository;
 
-    @Transactional 
+    @Transactional
     public ProdutoTabelaPrecoModel cadastrar(ProdutoTabelaPrecoDTO dto) {
         validate(dto);
+
+        if (produtoTabelaPrecoRepository.existsByProduto_IdAndTabelaPreco_Id(dto.produtoId(), dto.tabelaPrecoId())) {
+            throw new BusinessException("Este produto já está cadastrado nesta tabela de preço.");
+        }
         ProdutoTabelaPrecoModel produtoTabelaPrecoModel = insereInfo(dto);
         produtoTabelaPrecoRepository.save(produtoTabelaPrecoModel);
         return produtoTabelaPrecoModel;
     }
 
-    @Transactional 
+    @Transactional
     public Optional<ProdutoTabelaPrecoModel> atualizar(Long id, ProdutoTabelaPrecoDTO dto) {
         validate(dto);
         return produtoTabelaPrecoRepository.findById(id)
-        .map(insereInfo -> {
-            ProdutoTabelaPrecoModel model = insereInfo(dto);
-            model.setId(id);
-            return produtoTabelaPrecoRepository.save(model);
-        });
-                
-    }  
+                .map(insereInfo -> {
+                    ProdutoTabelaPrecoModel model = insereInfo(dto);
+                    model.setId(id);
+                    return produtoTabelaPrecoRepository.save(model);
+                });
+
+    }
 
     private ProdutoTabelaPrecoModel insereInfo(ProdutoTabelaPrecoDTO dto) {
         ProdutoTabelaPrecoModel model = new ProdutoTabelaPrecoModel();
@@ -60,21 +64,17 @@ public class ProdutoTabelaPrecoService {
         return model;
     }
 
-
-    @Transactional (readOnly = true)
+    @Transactional(readOnly = true)
     public Optional<ProdutoTabelaPrecoModel> buscarPorId(Long id) {
         return produtoTabelaPrecoRepository.findById(id);
     }
 
-
-
-    @Transactional (readOnly = true)
+    @Transactional(readOnly = true)
     public List<ProdutoTabelaPrecoModel> buscarPorIdTabelaPrecoId(Long id) {
         return produtoTabelaPrecoRepository.findByTabelaPrecoIdComProduto(id);
     }
 
-
-  @Transactional 
+    @Transactional
     public boolean deletar(Long id) {
         if (!produtoTabelaPrecoRepository.existsById(id)) {
             return false;
@@ -82,7 +82,6 @@ public class ProdutoTabelaPrecoService {
         produtoTabelaPrecoRepository.deleteById(id);
         return true;
     }
-
 
     /**
      * Valida associações entre produto e tabela de preço.
@@ -94,7 +93,7 @@ public class ProdutoTabelaPrecoService {
         if (dto.tabelaPrecoId() == null) {
             throw new BusinessException("tabelaPrecoId é obrigatório");
         }
-        if (dto.preco() == null || dto.preco().compareTo(BigDecimal.ZERO) <  0) {
+        if (dto.preco() == null || dto.preco().compareTo(BigDecimal.ZERO) < 0) {
             throw new BusinessException("preco deve ser maior ou igual a zero");
         }
     }

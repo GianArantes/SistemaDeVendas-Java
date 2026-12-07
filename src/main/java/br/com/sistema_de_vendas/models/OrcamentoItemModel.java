@@ -53,13 +53,10 @@ public class OrcamentoItemModel {
     private BigDecimal precoUnitario;
 
     @Column(nullable = false)
-    private BigDecimal valorTotalSImpostos;
+    private BigDecimal valorTotalSemImpostos;
 
     @Column(nullable = false)
     private BigDecimal valorBruto;
-
-    @Column(nullable = false)
-    private BigDecimal descontoPercentual;
 
     @Column(nullable = false)
     private BigDecimal valorIpi;

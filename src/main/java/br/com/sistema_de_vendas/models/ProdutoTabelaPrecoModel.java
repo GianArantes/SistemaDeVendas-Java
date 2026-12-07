@@ -19,12 +19,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "produto_tabela_preco")
+@Table(
+    name = "produto_tabela_preco",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_produto_tabela_preco",
+            columnNames = {"produto_id", "tabela_preco_id"}
+        )
+    }
+)
 @AllArgsConstructor
 @NoArgsConstructor
 @Data

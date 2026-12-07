@@ -18,53 +18,59 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class OrcamentoItemService {
 
-    private final ProdutoService produtoService;
-    private final TabelaPrecoService tabelaPrecoService;
-    private final NcmEstadoService ncmEstadoService;
+        private static final BigDecimal CEM = BigDecimal.valueOf(100);
 
-    @Transactional
-    public OrcamentoItemModel cadastrar(OrcamentoItemDTO dto, TabelaPrecoModel tabela, String estado) {
-        OrcamentoItemModel orcamentoItemModel = new OrcamentoItemModel();
-        orcamentoItemModel.setQuantidade(dto.quantidade());
-        ProdutoModel produto = produtoService.buscarPorId(dto.idProduto())
-                .orElseThrow(() -> new BusinessException("Produto não encontrado"));
-        orcamentoItemModel.setProduto(produto);
-        orcamentoItemModel.setProdutoTabelaPreco(tabelaPrecoService.buscarItem(tabela, produto));
+        private final ProdutoService produtoService;
+        private final TabelaPrecoService tabelaPrecoService;
+        private final NcmEstadoService ncmEstadoService;
 
-        // Converte quantidade
-        BigDecimal quantidade = BigDecimal.valueOf(dto.quantidade());
+        @Transactional(readOnly = true)
+        public OrcamentoItemModel montarItem(BigDecimal desconto, OrcamentoItemDTO dto, TabelaPrecoModel tabela,
+                        String estado) {
+                ProdutoModel produto = produtoService.buscarPorId(dto.idProduto())
+                                .orElseThrow(() -> new BusinessException("Produto não encontrado"));
 
-        // Aplica o desconto no preço unitário
-        BigDecimal precoUnitario = orcamentoItemModel.getProdutoTabelaPreco().getPreco();
-        BigDecimal desconto = dto.desconto() != null ? dto.desconto() : BigDecimal.ZERO;
-        desconto = desconto.divide(BigDecimal.valueOf(100));
-        precoUnitario = precoUnitario.multiply(BigDecimal.ONE.subtract(desconto)).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal quantidade = BigDecimal.valueOf(dto.quantidade());
+                BigDecimal precoTabela = tabelaPrecoService.buscarItem(tabela, produto).getPreco();
 
-        // Calcula o IPI
-        BigDecimal ipiAliquota = produto.getIpi().divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
-        BigDecimal ipiValor = precoUnitario.multiply(ipiAliquota).multiply(quantidade).setScale(2,
-                RoundingMode.HALF_UP);
+                BigDecimal descontoInformado = desconto != null ? desconto : BigDecimal.ZERO;
+                BigDecimal fatorDesconto = descontoInformado.divide(CEM, 4, RoundingMode.HALF_UP);
+                BigDecimal precoUnitario = precoTabela
+                                .multiply(BigDecimal.ONE.subtract(fatorDesconto))
+                                .setScale(2, RoundingMode.HALF_UP);
 
-        // Calcula a ST
-        NcmEstadoModel ncmModeloEstado = ncmEstadoService.buscarAliquota(orcamentoItemModel.getProduto().getNcm(),
-                estado);
-        BigDecimal stAliquota = ncmModeloEstado.getAliquota().divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
-        BigDecimal stValor = precoUnitario.multiply(quantidade).multiply(stAliquota)
-                .setScale(2, RoundingMode.HALF_UP);
+                BigDecimal ipiAliquota = produto.getIpi().divide(CEM, 6, RoundingMode.HALF_UP);
+                BigDecimal ipiValor = precoUnitario
+                                .multiply(ipiAliquota)
+                                .multiply(quantidade)
+                                .setScale(2, RoundingMode.HALF_UP);
 
-        // Calcula o valor total
-        BigDecimal valorTotalSImpostos = precoUnitario.multiply(quantidade).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal valorBruto = valorTotalSImpostos.add(ipiValor).add(stValor);
+                NcmEstadoModel ncmModeloEstado = ncmEstadoService.buscarAliquota(produto.getNcm(), estado);
+                BigDecimal stAliquota = ncmModeloEstado.getAliquota().divide(CEM, 6, RoundingMode.HALF_UP);
+                BigDecimal stValor = precoUnitario
+                                .multiply(quantidade)
+                                .multiply(stAliquota)
+                                .setScale(2, RoundingMode.HALF_UP);
 
-        orcamentoItemModel.setPrecoUnitario(precoUnitario);
-        orcamentoItemModel.setValorTotalSImpostos(valorTotalSImpostos);
-        orcamentoItemModel.setValorIpi(ipiValor);
-        orcamentoItemModel.setValorSt(stValor);
-        orcamentoItemModel.setDescontoPercentual(desconto);
-        orcamentoItemModel.setValorBruto(valorBruto);
+                BigDecimal valorTotalSemImpostos = precoUnitario.multiply(quantidade).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal valorBruto = valorTotalSemImpostos.add(ipiValor).add(stValor);
 
-        return orcamentoItemModel;
+                OrcamentoItemModel item = new OrcamentoItemModel();
 
-    }
+                BigDecimal quantidadeEmbalagem = BigDecimal.valueOf(produto.getQtdPorEmbalagem());
+                BigDecimal custoUnitarioCliente = valorBruto
+                                .divide(quantidadeEmbalagem, 6, RoundingMode.HALF_UP)
+                                .divide(quantidade, 2, RoundingMode.HALF_UP);
+                item.setCustoUnitarioCliente(custoUnitarioCliente);
+                item.setQuantidade(dto.quantidade());
+                item.setProduto(produto);
+                item.setProdutoTabelaPreco(tabelaPrecoService.buscarItem(tabela, produto));
+                item.setPrecoUnitario(precoUnitario);
+                item.setValorTotalSemImpostos(valorTotalSemImpostos);
+                item.setValorIpi(ipiValor);
+                item.setValorSt(stValor);
+                item.setValorBruto(valorBruto);
 
+                return item;
+        }
 }

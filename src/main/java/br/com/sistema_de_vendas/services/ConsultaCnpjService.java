@@ -1,59 +1,133 @@
 package br.com.sistema_de_vendas.services;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-
+import org.springframework.http.client.ClientHttpResponse;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import br.com.sistema_de_vendas.DTOs.ClienteCnpjResponseDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
 
-@Service 
+@Service
 public class ConsultaCnpjService {
 
     private final RestClient restClient;
-    
+
     public ConsultaCnpjService(RestClient.Builder builder) {
-        // Exemplo usando BrasilAPI (ajuste a baseUrl e o record interno conforme a API escolhida)
         this.restClient = builder
                 .baseUrl("https://brasilapi.com.br/api/cnpj/v1")
+                .defaultHeader("Accept", "application/json")
+                .defaultHeader("User-Agent", "sistema-de-vendas/1.0")
                 .build();
     }
 
-public ClienteCnpjResponseDTO consultar(String cnpj) {
-        String cnpjLimpo = cnpj == null ? "" : cnpj.replaceAll("\\D", "");
-        if (cnpjLimpo.length() != 14) {
-            throw new IllegalArgumentException("CNPJ deve conter 14 dígitos.");
+    public ClienteCnpjResponseDTO consultar(String cnpj) {
+
+        String cnpjSanitizado = cnpj == null ? ""
+                : cnpj
+                        .replaceAll("[\\t\\r\\n'\"]", "") // remove tabs, quebras de linha e aspas
+                        .trim();
+
+        if (!isCnpjValido(cnpjSanitizado)) {
+            throw new IllegalArgumentException("CNPJ inválido.");
         }
 
+        cnpjSanitizado = cnpj == null ? "" : cnpj.replaceAll("\\D", "");
+        cnpjSanitizado.trim();
+        if (cnpjSanitizado.length() != 14) {
+            throw new BusinessException("CNPJ deve conter 14 dígitos.");
+        }
+
+        if (!isCnpjValido(cnpjSanitizado)) {
+            throw new BusinessException("CNPJ inválido.");
+        }
         try {
             BrasilApiCnpjResponse externa = restClient.get()
-                    .uri("/{cnpj}", cnpjLimpo)
+                    .uri("/{cnpj}", cnpjSanitizado)
                     .retrieve()
                     .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
-                        if (res.getStatusCode().value() == 404) {
-                            throw new RuntimeException("CNPJ não encontrado na base externa.");
+                        String corpoErro = lerCorpoErro(res);
+                        int status = res.getStatusCode().value();
+
+                        if (status == 400) {
+                            throw new IllegalArgumentException(
+                                    "CNPJ inválido na consulta externa."
+                                            + (corpoErro.isBlank() ? "" : " Detalhe: " + corpoErro));
                         }
-                        if (res.getStatusCode().value() == 429) {
-                            throw new RuntimeException("Limite de consultas à API externa atingido.");
+                        if (status == 404) {
+                            throw new BusinessException("CNPJ não encontrado na base externa.");
                         }
-                        throw new RuntimeException("Erro na consulta do CNPJ: " + res.getStatusCode());
+                        if (status == 429) {
+                            throw new BusinessException("Limite de consultas à API externa atingido.");
+                        }
+                        throw new BusinessException("Erro na consulta do CNPJ: " + res.getStatusCode());
                     })
                     .onStatus(HttpStatusCode::is5xxServerError, (req, res) -> {
-                        throw new RuntimeException("Serviço externo de CNPJ indisponível.");
+                        throw new BusinessException("Serviço externo de CNPJ indisponível.");
                     })
                     .body(BrasilApiCnpjResponse.class);
 
             if (externa == null) {
-                throw new RuntimeException("Resposta vazia da API de CNPJ.");
+                throw new BusinessException("Resposta vazia da API de CNPJ.");
             }
 
-            return toResponse(externa, cnpjLimpo);
+            return toResponse(externa, cnpjSanitizado);
 
+        } catch (IllegalArgumentException ex) {
+            throw ex;
         } catch (RestClientException ex) {
-            throw new RuntimeException("Falha ao comunicar com o serviço de CNPJ.", ex);
+            throw new BusinessException("Falha ao comunicar com o serviço de CNPJ.", ex);
         }
+    }
+
+    private String lerCorpoErro(ClientHttpResponse res) {
+        try {
+            return new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    public boolean isCnpjValido(String cnpj) {
+        if (cnpj == null) {
+            return false;
+        }
+
+        String digitos = cnpj.replaceAll("\\D", "");
+        if (digitos.length() != 14) {
+            return false;
+        }
+
+        // Rejeita sequências onde todos os dígitos são iguais (ex.: 00000000000000)
+        if (digitos.matches("(\\d)\\1{13}")) {
+            return false;
+        }
+
+        int[] pesosPrimeiroDigito = { 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
+        int[] pesosSegundoDigito = { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
+
+        int primeiroDigito = calcularDigitoVerificador(digitos.substring(0, 12), pesosPrimeiroDigito);
+        int segundoDigito = calcularDigitoVerificador(digitos.substring(0, 12) + primeiroDigito, pesosSegundoDigito);
+
+        char dv1Esperado = Character.forDigit(primeiroDigito, 10);
+        char dv2Esperado = Character.forDigit(segundoDigito, 10);
+
+        return digitos.charAt(12) == dv1Esperado && digitos.charAt(13) == dv2Esperado;
+    }
+
+    private int calcularDigitoVerificador(String base, int[] pesos) {
+        int soma = 0;
+        for (int i = 0; i < pesos.length; i++) {
+            int numero = Character.getNumericValue(base.charAt(i));
+            soma += numero * pesos[i];
+        }
+        int resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
     }
 
     private ClienteCnpjResponseDTO toResponse(BrasilApiCnpjResponse api, String cnpjLimpo) {
@@ -69,25 +143,20 @@ public ClienteCnpjResponseDTO consultar(String cnpj) {
                 api.complemento(),
                 api.bairro(),
                 api.municipio(),
-                api.uf()
-        );
+                api.uf());
     }
 
     private record BrasilApiCnpjResponse(
             @JsonProperty("razao_social") String razaoSocial,
             @JsonProperty("nome_fantasia") String nomeFantasia,
             @JsonProperty("descricao_situacao_cadastral") String descricaoSituacaoCadastral,
-            @JsonProperty ("data_inicio_atividade") String dataAbertura,
+            @JsonProperty("data_inicio_atividade") String dataAbertura,
             String cep,
             String logradouro,
             String numero,
             String complemento,
             String bairro,
             String municipio,
-            String uf
-    ) {}
-
-
-
-
+            String uf) {
+    }
 }

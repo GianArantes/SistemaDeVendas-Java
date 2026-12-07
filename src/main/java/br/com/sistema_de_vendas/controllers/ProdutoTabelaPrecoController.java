@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoDTO;
 import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoResponseDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
-import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 import br.com.sistema_de_vendas.services.ProdutoTabelaPrecoService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -38,10 +37,10 @@ public class ProdutoTabelaPrecoController {
      * Associa um produto a uma tabela de preço e salva a relação.
      */
     @PostMapping
-    public ResponseEntity<ProdutoTabelaPrecoModel> cadastrar(@Valid @RequestBody ProdutoTabelaPrecoDTO dto) {
+    public ResponseEntity<ProdutoTabelaPrecoResponseDTO> cadastrar(@Valid @RequestBody ProdutoTabelaPrecoDTO dto) {
 
-        ProdutoTabelaPrecoModel salvo = produtoTabelaPrecoService.cadastrar(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ProdutoTabelaPrecoResponseDTO.fromModel(produtoTabelaPrecoService.cadastrar(dto)));
 
     }
 
@@ -49,12 +48,12 @@ public class ProdutoTabelaPrecoController {
      * Atualiza uma associação de produto e tabela de preço existente.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<ProdutoTabelaPrecoModel> atualizar(@PathVariable Long id,
+    public ResponseEntity<ProdutoTabelaPrecoResponseDTO> atualizar(@PathVariable Long id,
             @Valid @RequestBody ProdutoTabelaPrecoDTO dto) {
 
-        return produtoTabelaPrecoService.atualizar(id, dto)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return ResponseEntity.ok(produtoTabelaPrecoService.atualizar(id, dto)
+                .map(ProdutoTabelaPrecoResponseDTO::fromModel)
+                .orElseThrow(() -> new BusinessException("Produto não encontrado na tabela de Preço")));
 
     }
 

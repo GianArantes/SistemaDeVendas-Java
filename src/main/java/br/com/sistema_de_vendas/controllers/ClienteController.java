@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.ClienteDTO;
+import br.com.sistema_de_vendas.DTOs.ClienteResponseDTO;
 import br.com.sistema_de_vendas.models.ClienteModel;
 import br.com.sistema_de_vendas.services.ClienteService;
 import jakarta.validation.Valid;
@@ -27,10 +28,10 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/clientes")
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class ClienteController {
 
-    private ClienteService clienteService;
+    private final ClienteService clienteService;
 
     /**
      * Cadastra um novo cliente após validações básicas.
@@ -44,18 +45,20 @@ public class ClienteController {
      * Retorna a lista completa de clientes cadastrados.
      */
     @GetMapping("/listar")
-    public List<ClienteModel> listarClientes() {
-        return clienteService.listar();
+    public ResponseEntity<List<ClienteResponseDTO>> listar() {
+
+        return ResponseEntity.ok(clienteService.listar()
+                .stream()
+                .map(ClienteResponseDTO::fromModel)
+                .toList());
     }
-
-
 
     /**
      * Recupera um cliente pelo identificador UUID.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ClienteModel> buscarPorId(@PathVariable UUID id) {
-        return ResponseEntity.ok().body(clienteService.findById(id));
+    public ResponseEntity<ClienteResponseDTO> buscarPorId(@PathVariable UUID id) {
+        return ResponseEntity.ok(ClienteResponseDTO.fromModel(clienteService.findById(id)));
     }
 
     /**
@@ -78,5 +81,4 @@ public class ClienteController {
                 : ResponseEntity.notFound().build();
     }
 
- 
 }

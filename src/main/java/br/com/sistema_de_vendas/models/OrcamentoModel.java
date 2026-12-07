@@ -35,6 +35,7 @@ public class OrcamentoModel {
     private BigDecimal valorTotalProdutos;
     private BigDecimal impostos;
     private BigDecimal valorTotal;
+    private BigDecimal desconto;
 
     @OneToMany(mappedBy = "orcamento", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrcamentoItemModel> itens = new ArrayList<>();
