@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sistema_de_vendas.DTOs.NcmEstadoDTO;
+import br.com.sistema_de_vendas.DTOs.NcmEstadoResponseDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.NcmEstadoModel;
 import br.com.sistema_de_vendas.services.NcmEstadoService;
 import jakarta.validation.Valid;
@@ -68,17 +70,22 @@ public class NcmEstadoController {
      * Recupera um registro de NCM por seu id.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<NcmEstadoModel> buscarPorId(@PathVariable UUID id) {
-        return ncmEstadoService.buscarPorId(id)
-                .map(ncmEstado -> ResponseEntity.ok().body(ncmEstado))
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<NcmEstadoResponseDTO> buscarPorId(@PathVariable UUID id) {
+
+        return ResponseEntity.ok(ncmEstadoService.buscarPorId(id)
+                .map(NcmEstadoResponseDTO::fromModel)
+                .orElseThrow(() -> new BusinessException("NcmEstado não encontrado")));
     }
 
     /**
      * Lista todos os estados de um NCM ordenados por nome do estado.
      */
     @GetMapping("/listar/{id}")
-    public ResponseEntity<List<NcmEstadoModel>> listarNcmsEstados(@PathVariable UUID id) {
-        return ResponseEntity.ok(ncmEstadoService.listar(id));
+    public ResponseEntity<List<NcmEstadoResponseDTO>> listarNcmsEstados(@PathVariable UUID id) {
+
+        return ResponseEntity.ok(ncmEstadoService.listar(id)
+                .stream()
+                .map(NcmEstadoResponseDTO::fromModel)
+                .toList());
     }
 }

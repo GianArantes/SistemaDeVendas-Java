@@ -12,12 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.sistema_de_vendas.DTOs.NcmEstadoDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.NcmEstadoModel;
+import br.com.sistema_de_vendas.models.NcmModel;
 import br.com.sistema_de_vendas.repositories.NcmEstadoRepository;
 import br.com.sistema_de_vendas.repositories.NcmRepository;
 import lombok.RequiredArgsConstructor;
 
 import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -71,6 +73,16 @@ public class NcmEstadoService {
         }
         ncmEstadoRepository.deleteById(id);
         return true;
+    }
+
+    public NcmEstadoModel buscarAliquota(NcmModel ncm, String estado){
+
+     return ncmEstadoRepository.findByNcmCodigoAndEstadoIgnoreCase(ncm.getCodigo(), estado)
+            .orElseGet(() -> {
+                NcmEstadoModel padrao = new NcmEstadoModel();
+                padrao.setAliquota(BigDecimal.ZERO); // ajuste para 0, 0.0 ou o setter/tipo do seu model
+                return padrao;
+            });
     }
 
 

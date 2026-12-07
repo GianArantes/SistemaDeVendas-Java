@@ -11,12 +11,22 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 
 public interface ProdutoTabelaPrecoRepository extends JpaRepository<ProdutoTabelaPrecoModel, Long> {
 
     Optional<ProdutoTabelaPrecoModel> findByTabelaPrecoIdAndProdutoId(Long tabelaPrecoId, Long produtoId);
+
     List<ProdutoTabelaPrecoModel> findByTabelaPrecoId(Long tabelaPrecoId);
+
+    @Query("""
+            SELECT ptp FROM ProdutoTabelaPrecoModel ptp
+            JOIN FETCH ptp.produto
+            WHERE ptp.tabelaPreco.id = :tabelaPrecoId
+            """)
+    List<ProdutoTabelaPrecoModel> findByTabelaPrecoIdComProduto(@Param("tabelaPrecoId") Long tabelaPrecoId);
 
 }

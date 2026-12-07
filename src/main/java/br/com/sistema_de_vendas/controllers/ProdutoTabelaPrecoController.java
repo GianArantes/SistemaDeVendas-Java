@@ -8,7 +8,7 @@
 package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
-
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoDTO;
 import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoResponseDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 import br.com.sistema_de_vendas.services.ProdutoTabelaPrecoService;
 import jakarta.validation.Valid;
@@ -62,9 +63,10 @@ public class ProdutoTabelaPrecoController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<ProdutoTabelaPrecoResponseDTO> getProdutoTabelaPreco(@PathVariable Long id) {
-        return produtoTabelaPrecoService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+
+        return ResponseEntity.ok(produtoTabelaPrecoService.buscarPorId(id)
+                .map(ProdutoTabelaPrecoResponseDTO::fromModel)
+                .orElseThrow(() -> new BusinessException("Produto não encontrado na tabela de Preço")));
     }
 
     /**
@@ -72,7 +74,10 @@ public class ProdutoTabelaPrecoController {
      */
     @GetMapping("/listar/{id}")
     public List<ProdutoTabelaPrecoResponseDTO> listar(@PathVariable Long id) {
-        return produtoTabelaPrecoService.buscarPorIdTabelaPrecoId(id);
+        return produtoTabelaPrecoService.buscarPorIdTabelaPrecoId(id)
+                .stream()
+                .map(ProdutoTabelaPrecoResponseDTO::fromModel)
+                .collect(Collectors.toList());
     }
 
     /**

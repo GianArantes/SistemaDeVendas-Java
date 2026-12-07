@@ -10,13 +10,9 @@ package br.com.sistema_de_vendas.services;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import br.com.sistema_de_vendas.DTOs.UsuarioDTO;
-import br.com.sistema_de_vendas.DTOs.UsuarioResponseDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.models.Enum.UsuarioRole;
@@ -47,16 +43,13 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioResponseDTO> listar() {
-        return usuarioRepository.findAll()
-        .stream()
-        .map(UsuarioResponseDTO::fromModel)
-        .collect(Collectors.toList());
+    public List<UsuarioModel> listar() {
+        return usuarioRepository.findAll();
     }
 
     @Transactional(readOnly = true)
-    public Optional<UsuarioResponseDTO> buscarPorId(UUID id) {
-        return usuarioRepository.findById(id).map(UsuarioResponseDTO::fromModel);
+    public Optional<UsuarioModel> buscarPorId(UUID id) {
+        return usuarioRepository.findById(id);
     }
 
     @Transactional

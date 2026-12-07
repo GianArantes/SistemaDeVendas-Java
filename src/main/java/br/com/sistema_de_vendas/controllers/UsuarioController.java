@@ -9,6 +9,7 @@ package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sistema_de_vendas.DTOs.UsuarioDTO;
 import br.com.sistema_de_vendas.DTOs.UsuarioResponseDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.services.UsuarioService;
 import jakarta.validation.Valid;
@@ -49,7 +51,12 @@ public class UsuarioController {
      */
     @GetMapping("/listar")
     public ResponseEntity<List<UsuarioResponseDTO>> listarUsuarios() {
-        return ResponseEntity.ok(usuarioService.listar());
+        return ResponseEntity.ok(
+            usuarioService.listar()
+            .stream()
+            .map(UsuarioResponseDTO::fromModel)
+            .collect(Collectors.toList()));
+            
     }
 
     /**
@@ -57,9 +64,13 @@ public class UsuarioController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioResponseDTO> buscarPorId(@PathVariable UUID id) {
-        return usuarioService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+
+        UsuarioResponseDTO usuario = usuarioService.buscarPorId(id)
+        .map(UsuarioResponseDTO::fromModel)
+        .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
+
+        return ResponseEntity.ok(usuario);
+                
     }
 
     /**

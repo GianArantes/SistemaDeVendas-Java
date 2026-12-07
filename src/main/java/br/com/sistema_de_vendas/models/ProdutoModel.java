@@ -56,10 +56,7 @@ public class ProdutoModel {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "ncm_id", nullable = false)
-    private NcmModel ncm;
-    // @OneToMany(mappedBy = "produto", cascade = CascadeType.ALL, orphanRemoval = true)
-    // private List<ProdutoTabelaPrecoModel> tabelasDePreco = new ArrayList<>();
-  
+    private NcmModel ncm;  
 
 
 }

@@ -10,9 +10,12 @@ package br.com.sistema_de_vendas.services;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.sistema_de_vendas.DTOs.TabelaPrecoDTO;
-import br.com.sistema_de_vendas.DTOs.TabelaPrecoResponseDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.models.ProdutoModel;
+import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import br.com.sistema_de_vendas.models.Enum.TabelaStatus;
+import br.com.sistema_de_vendas.repositories.ProdutoTabelaPrecoRepository;
 import br.com.sistema_de_vendas.repositories.TabelaPrecoRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +31,7 @@ public class TabelaPrecoService {
 
 
     private final TabelaPrecoRepository tabelaPrecoRepository;
+    private final ProdutoTabelaPrecoRepository produtoTabelaPrecoRepository;
 
     @Transactional 
     public TabelaPrecoModel cadastrar(TabelaPrecoDTO dto) {
@@ -50,17 +54,13 @@ public class TabelaPrecoService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<TabelaPrecoResponseDTO> buscarPorId(Long id) {
-        return tabelaPrecoRepository.findById(id)
-        .map(TabelaPrecoResponseDTO::fromModel);
+    public Optional<TabelaPrecoModel> buscarPorId(Long id) {
+        return tabelaPrecoRepository.findById(id);
     }
 
     @Transactional(readOnly = true)
-    public List<TabelaPrecoResponseDTO> listarTodos() {
-        return tabelaPrecoRepository.findAll()
-        .stream()
-        .map(TabelaPrecoResponseDTO::fromModel)
-        .toList();
+    public List<TabelaPrecoModel> listar() {
+        return tabelaPrecoRepository.findAll();
     }
 
     @Transactional
@@ -85,6 +85,12 @@ public class TabelaPrecoService {
 
     }
 
+    public ProdutoTabelaPrecoModel buscarItem(TabelaPrecoModel tabelaPreco, ProdutoModel produto) {
+        return produtoTabelaPrecoRepository.findByTabelaPrecoIdAndProdutoId(tabelaPreco.getId(), produto.getId())
+                .orElseThrow(() -> new BusinessException(
+                        "Produto " + produto.getId() + " não encontrado na tabela de preço " + tabelaPreco.getId()
+                ));
+    }
 
    private TabelaStatus resolverStatusNaCriacao(String status) {
         if (status == null || status.isBlank()) {

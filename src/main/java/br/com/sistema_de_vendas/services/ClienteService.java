@@ -115,7 +115,7 @@ public class ClienteService {
         } else {
             cliente.setStatus(ClienteStatus.ATIVO);
         }
-        System.out.println(cliente);
+       
         return cliente;
     }
    private EnderecoModel buildEnderecoModel(EnderecoDTO endereco) {

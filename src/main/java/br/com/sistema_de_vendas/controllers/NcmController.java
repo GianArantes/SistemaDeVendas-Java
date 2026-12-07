@@ -9,6 +9,7 @@ package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.NcmDTO;
+import br.com.sistema_de_vendas.DTOs.NcmResponseDTO;
 import br.com.sistema_de_vendas.models.NcmModel;
 import br.com.sistema_de_vendas.services.NcmService;
 import jakarta.validation.Valid;
@@ -69,8 +71,13 @@ public class NcmController {
      * Lista todos os NCMs cadastrados.
      */
     @GetMapping("/listar")
-    public ResponseEntity<List<NcmModel>> listarNcms() {
-        return ResponseEntity.ok(ncmService.listar());
+    public ResponseEntity<List<NcmResponseDTO>> listarNcms() {
+    
+        return ResponseEntity.ok(ncmService.listar()
+        .stream()
+        .map(NcmResponseDTO::fromModel)
+        .collect(Collectors.toList()));
+
     }
 
     /**

@@ -8,6 +8,8 @@
 package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import br.com.sistema_de_vendas.DTOs.TabelaPrecoDTO;
 import br.com.sistema_de_vendas.DTOs.TabelaPrecoResponseDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import br.com.sistema_de_vendas.services.TabelaPrecoService;
 import jakarta.validation.Valid;
@@ -30,21 +33,17 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class TabelaPrecoController {
 
-    
     private final TabelaPrecoService tabelaPrecoService;
 
     /**
      * Cria uma nova tabela de preços.
      */
 
-
-    @PostMapping 
+    @PostMapping
     public ResponseEntity<TabelaPrecoModel> cadastrar(@RequestBody @Valid TabelaPrecoDTO dto) {
         TabelaPrecoModel model = tabelaPrecoService.cadastrar(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(model);
     }
-
-
 
     /**
      * Atualiza os dados de uma tabela de preço existente.
@@ -53,8 +52,8 @@ public class TabelaPrecoController {
     public ResponseEntity<TabelaPrecoModel> atualizar(@PathVariable Long id, @Valid @RequestBody TabelaPrecoDTO dto) {
         tabelaPrecoService.validate(dto);
         return tabelaPrecoService.atualizar(id, dto)
-        .map(ResponseEntity::ok)
-        .orElseGet(() -> ResponseEntity.notFound().build());
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
@@ -62,16 +61,22 @@ public class TabelaPrecoController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<TabelaPrecoResponseDTO> buscarPorId(@PathVariable Long id) {
-        return tabelaPrecoService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+
+        return ResponseEntity.ok(tabelaPrecoService.buscarPorId(id)
+                .map(TabelaPrecoResponseDTO::fromModel)
+                .orElseThrow(() -> new BusinessException("Tabela de preço não encontrado")));
     }
+
     /**
      * Retorna todas as tabelas de preço cadastradas.
      */
     @GetMapping("/listar")
-    public ResponseEntity<List<TabelaPrecoResponseDTO>> listar() { 
-        return ResponseEntity.ok(tabelaPrecoService.listarTodos());
+    public ResponseEntity<List<TabelaPrecoResponseDTO>> listar() {
+        return ResponseEntity.ok(
+                 tabelaPrecoService.listar()
+                .stream()
+                .map(TabelaPrecoResponseDTO::fromModel)
+                .collect(Collectors.toList()));
     }
 
     /**

@@ -8,7 +8,7 @@
 package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
-
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,8 +19,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import br.com.sistema_de_vendas.DTOs.ProdutoDTO;
+import br.com.sistema_de_vendas.DTOs.ProdutoResponseDTO;
+import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.ProdutoModel;
 import br.com.sistema_de_vendas.services.ProdutoService;
 import jakarta.validation.Valid;
@@ -58,18 +59,24 @@ public class ProdutoController {
      * Recupera um produto pelo seu identificador.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ProdutoModel> getProduto(@PathVariable long id) {
-        return produtoService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<ProdutoResponseDTO> getProduto(@PathVariable long id) {
+        ProdutoResponseDTO produto = produtoService.buscarPorId(id)
+                .map(ProdutoResponseDTO::fromModel)
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
+
+        return ResponseEntity.ok(produto);
     }
 
     /**
      * Retorna todos os produtos cadastrados.
      */
     @GetMapping("/listar")
-    public ResponseEntity<List<ProdutoModel>> listarProdutos() {
-        return ResponseEntity.ok(produtoService.listarTodos());
+    public ResponseEntity<List<ProdutoResponseDTO>> listarProdutos() {
+
+        return ResponseEntity.ok(produtoService.listarTodos()
+                .stream()
+                .map(ProdutoResponseDTO::fromModel)
+                .collect(Collectors.toList()));
     }
 
     /**

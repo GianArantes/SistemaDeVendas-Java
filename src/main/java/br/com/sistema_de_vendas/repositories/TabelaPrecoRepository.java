@@ -16,6 +16,7 @@ import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 
 @Repository
 public interface TabelaPrecoRepository extends JpaRepository<TabelaPrecoModel, Long> {
-    // Aqui você pode adicionar métodos de consulta personalizados, se necessário
+    
+    
 
 }

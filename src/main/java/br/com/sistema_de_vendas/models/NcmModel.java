@@ -6,6 +6,9 @@
  */
 
 package br.com.sistema_de_vendas.models;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.CascadeType;
@@ -19,7 +22,6 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 
 @Entity
 @AllArgsConstructor
@@ -38,7 +40,12 @@ public class NcmModel {
     @Column(nullable = false, length = 255)
     private String descricao;
 
-    @OneToMany(mappedBy = "ncm-estado", cascade = CascadeType.ALL, orphanRemoval = true)
-    private UUID ncmEstado;
+    @OneToMany(mappedBy = "ncm", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<NcmEstadoModel> aliquotasPorEstado = new ArrayList<>();
+
+    public void adicionarAliquotaEstado(NcmEstadoModel item) {
+        this.aliquotasPorEstado.add(item);
+        item.setNcm(this);
+    }
 
 }

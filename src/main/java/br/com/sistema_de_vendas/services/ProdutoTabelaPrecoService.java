@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoDTO;
-import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoResponseDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 import br.com.sistema_de_vendas.repositories.ProdutoRepository;
@@ -63,19 +62,15 @@ public class ProdutoTabelaPrecoService {
 
 
     @Transactional (readOnly = true)
-    public Optional<ProdutoTabelaPrecoResponseDTO> buscarPorId(Long id) {
-        return produtoTabelaPrecoRepository.findById(id)
-                .map(ProdutoTabelaPrecoResponseDTO::fromModel);
+    public Optional<ProdutoTabelaPrecoModel> buscarPorId(Long id) {
+        return produtoTabelaPrecoRepository.findById(id);
     }
 
 
 
     @Transactional (readOnly = true)
-    public List<ProdutoTabelaPrecoResponseDTO> buscarPorIdTabelaPrecoId(Long id) {
-        return produtoTabelaPrecoRepository.findByTabelaPrecoId(id)
-                .stream()
-                .map(ProdutoTabelaPrecoResponseDTO::fromModel)
-                .toList();
+    public List<ProdutoTabelaPrecoModel> buscarPorIdTabelaPrecoId(Long id) {
+        return produtoTabelaPrecoRepository.findByTabelaPrecoIdComProduto(id);
     }
 
 
