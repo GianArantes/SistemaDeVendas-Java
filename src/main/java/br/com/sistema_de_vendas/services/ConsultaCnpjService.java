@@ -2,16 +2,12 @@ package br.com.sistema_de_vendas.services;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.http.client.ClientHttpResponse;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.dtos.CnpjResponseDTO;
 
@@ -52,7 +48,7 @@ public class ConsultaCnpjService {
             BrasilApiCnpjResponse externa = restClient.get()
                     .uri("/{cnpj}", cnpjSanitizado)
                     .retrieve()
-                    .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
+                    .onStatus(status -> status.is4xxClientError(), (req, res) -> {
                         String corpoErro = lerCorpoErro(res);
                         int status = res.getStatusCode().value();
 
@@ -69,7 +65,7 @@ public class ConsultaCnpjService {
                         }
                         throw new BusinessException("Erro na consulta do CNPJ: " + res.getStatusCode());
                     })
-                    .onStatus(HttpStatusCode::is5xxServerError, (req, res) -> {
+                    .onStatus(status -> status.is5xxServerError(), (req, res) -> {
                         throw new BusinessException("Serviço externo de CNPJ indisponível.");
                     })
                     .body(BrasilApiCnpjResponse.class);
@@ -153,7 +149,7 @@ public class ConsultaCnpjService {
             @JsonProperty("razao_social") String razaoSocial,
             @JsonProperty("nome_fantasia") String nomeFantasia,
             @JsonProperty("data_inicio_atividade") String dataAbertura,
-            @JsonProperty ("descricao_situacao_cadastral") String situacaoCadastral,
+            @JsonProperty("descricao_situacao_cadastral") String situacaoCadastral,
             String cep,
             String logradouro,
             String numero,

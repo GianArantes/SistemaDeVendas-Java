@@ -1,3 +1,5 @@
+INSERT INTO public.tabela_preco (data_criacao,nome_tabela,status) VALUES
+	 ('2026-12-13','Dezembro26','ATIVO');
 INSERT INTO public.produto_tabela_preco (id, preco, produto_id, tabela_preco_id) VALUES
 (1, 170.4, 1, 1),
 (2, 291.6, 2, 1),

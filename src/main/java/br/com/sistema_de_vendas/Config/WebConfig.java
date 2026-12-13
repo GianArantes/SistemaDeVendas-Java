@@ -20,13 +20,13 @@ public class WebConfig implements WebMvcConfigurer {
     /**
      * Configura CORS para permitir chamadas da aplicação Angular local.
      */
-    @Value ("${app.cors.allowed-origins:http://localhost:4200}")
+    @Value("${app.cors.allowed-origins:http://localhost:4200}")
     private String allowedOrigins;
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         String[] origins = Arrays.stream(allowedOrigins.split(","))
-                .map(String::trim)
+                .map(s -> s.trim())
                 .filter(s -> !s.isEmpty())
                 .toArray(String[]::new);
 

@@ -1,3 +1,18 @@
+INSERT INTO public.produto_categoria (nome) VALUES
+	 ('THINNER'),
+	 ('QUEROSENE'),
+	 ('AGUARRÁS'),
+	 ('DESENGRAXANTE')
+	 ON CONFLICT (nome) DO NOTHING;
+INSERT INTO public.produto_litragem (nome) VALUES
+	 ('900ML'),
+	 ('5L'),
+	 ('18L'),
+	 ('50L'),
+	 ('200L')
+	 ON CONFLICT (nome) DO NOTHING;
+
+
 INSERT INTO public.produtos (ipi,nome,peso,qtd_por_embalagem,ref_nf,categoria_id,litragem_id,ncm_id) VALUES
 	 (0.0,'THINNER IT MULTIUSO 16 900ML CAIXA C/ 12 UNID.',10.36,12,'123',1,1,'29607857-fc00-4207-973a-1a761d93ac05'::uuid),
 	 (0.0,'THINNER IT MULTIUSO 16 GALÃO 5L CAIXA C/ 4 UNID.',18.81,4,'124',1,2,'29607857-fc00-4207-973a-1a761d93ac05'::uuid),
