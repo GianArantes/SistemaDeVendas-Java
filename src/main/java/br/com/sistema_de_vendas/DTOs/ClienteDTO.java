@@ -5,28 +5,27 @@
  * the Free Software Foundation, either version 3 of the License.
  */
 
-package br.com.sistema_de_vendas.DTOs;
+package br.com.sistema_de_vendas.dtos;
 
 import java.time.LocalDate;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-
-import jakarta.validation.Valid;
+import br.com.sistema_de_vendas.models.Enum.TipoPessoa;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Past;
+
+
 
 public record ClienteDTO(
-        @NotBlank(message = "Razão social é obrigatória") String razaoSocial,
-        @NotNull(message = "Data de fundação é obrigatória") @JsonFormat(pattern = "yyyy-MM-dd") @Past(message = "A data de fundação deve ser no passado") LocalDate dataFundacao,
+        TipoPessoa tipoPessoa,
+        String nomeOficial,
+        LocalDate dataFundacao,
         String nomeFantasia,
-        @NotBlank(message = "CNPJ é obrigatório") String cnpj,
-        @NotBlank(message = "Inscrição estadual é obrigatória") String ie,
-        @NotNull(message = "Endereço de registro é obrigatório") @Valid EnderecoDTO enderecoRegistro,
+        @NotBlank(message = "Documento é obrigatório") String documento,
+        String ie,
+        EnderecoDTO enderecoRegistro,
         EnderecoDTO enderecoEntrega,
         EnderecoDTO enderecoCobranca,
-        @NotBlank(message = "Email é obrigatório") String email,
-        @NotBlank(message = "Telefone é obrigatório") String telefone,
-
+        String email,
+        String telefone,
+        String situacaoCadastral,
         String status) {
 }

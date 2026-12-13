@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import br.com.sistema_de_vendas.models.Enum.UsuarioRole;
 import br.com.sistema_de_vendas.models.Enum.UsuarioStatus;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,15 +19,14 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "usuarios", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"email"})
-})
+@Table(name = "usuarios")
 @NoArgsConstructor
 @Data
 public class UsuarioModel {
@@ -57,5 +57,9 @@ public class UsuarioModel {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UsuarioStatus status;
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "token_id", nullable = true)
+    private TokenModel token;
 
 }

@@ -10,7 +10,7 @@ package br.com.sistema_de_vendas.services;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.sistema_de_vendas.DTOs.ProdutoCategoriaDTO;
+import br.com.sistema_de_vendas.dtos.ProdutoCategoriaDTO;
 import br.com.sistema_de_vendas.models.ProdutoCategoriaModel;
 import br.com.sistema_de_vendas.repositories.ProdutoCategoriaRepository;
 import lombok.RequiredArgsConstructor;

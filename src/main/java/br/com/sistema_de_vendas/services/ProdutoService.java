@@ -14,9 +14,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.sistema_de_vendas.DTOs.ProdutoDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.Exception.ValidationException;
+import br.com.sistema_de_vendas.dtos.ProdutoDTO;
 import br.com.sistema_de_vendas.models.NcmModel;
 import br.com.sistema_de_vendas.models.ProdutoCategoriaModel;
 import br.com.sistema_de_vendas.models.ProdutoLitragemModel;

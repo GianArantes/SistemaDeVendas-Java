@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import br.com.sistema_de_vendas.DTOs.ProdutoCategoriaDTO;
+
+import br.com.sistema_de_vendas.dtos.ProdutoCategoriaDTO;
 import br.com.sistema_de_vendas.models.ProdutoCategoriaModel;
 import br.com.sistema_de_vendas.services.ProdutoCategoriaService;
 import jakarta.validation.Valid;

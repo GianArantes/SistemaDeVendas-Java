@@ -9,8 +9,9 @@ package br.com.sistema_de_vendas.services;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import br.com.sistema_de_vendas.DTOs.TabelaPrecoDTO;
+
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.TabelaPrecoDTO;
 import br.com.sistema_de_vendas.models.ProdutoModel;
 import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;

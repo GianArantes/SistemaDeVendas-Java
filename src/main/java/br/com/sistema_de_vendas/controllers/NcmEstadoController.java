@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.sistema_de_vendas.DTOs.NcmEstadoDTO;
-import br.com.sistema_de_vendas.DTOs.NcmEstadoResponseDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.NcmEstadoDTO;
+import br.com.sistema_de_vendas.dtos.NcmEstadoResponseDTO;
 import br.com.sistema_de_vendas.models.NcmEstadoModel;
 import br.com.sistema_de_vendas.services.NcmEstadoService;
 import jakarta.validation.Valid;

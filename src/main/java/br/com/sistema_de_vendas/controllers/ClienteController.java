@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import br.com.sistema_de_vendas.DTOs.ClienteDTO;
-import br.com.sistema_de_vendas.DTOs.ClienteResponseDTO;
-import br.com.sistema_de_vendas.models.ClienteModel;
+
+import br.com.sistema_de_vendas.dtos.ClienteDTO;
+import br.com.sistema_de_vendas.dtos.ClienteResponseDTO;
 import br.com.sistema_de_vendas.services.ClienteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,8 +37,9 @@ public class ClienteController {
      * Cadastra um novo cliente após validações básicas.
      */
     @PostMapping
-    public ResponseEntity<ClienteModel> cadastrarCliente(@Valid @RequestBody ClienteDTO cliente) {
-        return ResponseEntity.status(201).body(clienteService.cadastrar(cliente));
+    public ResponseEntity<ClienteResponseDTO> cadastrarCliente(@Valid @RequestBody ClienteDTO cliente) {
+
+        return ResponseEntity.status(201).body(ClienteResponseDTO.fromModel(clienteService.cadastrar(cliente)));
     }
 
     /**
@@ -65,9 +66,10 @@ public class ClienteController {
      * Atualiza um cliente existente pelo seu ID.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<ClienteModel> atualizarCliente(@Valid @PathVariable UUID id,
+    public ResponseEntity<ClienteResponseDTO> atualizarCliente(@Valid @PathVariable UUID id,
             @RequestBody ClienteDTO cliente) {
-        return ResponseEntity.ok().body(clienteService.atualizar(id, cliente));
+
+        return ResponseEntity.ok().body(ClienteResponseDTO.fromModel(clienteService.atualizar(id, cliente)));
 
     }
 

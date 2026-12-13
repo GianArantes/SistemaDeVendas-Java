@@ -1,4 +1,4 @@
-package br.com.sistema_de_vendas.DTOs;
+package br.com.sistema_de_vendas.dtos;
 
 public record UsuarioResponseDTO (
       

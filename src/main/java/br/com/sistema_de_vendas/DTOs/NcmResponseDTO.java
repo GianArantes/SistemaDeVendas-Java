@@ -1,4 +1,4 @@
-package br.com.sistema_de_vendas.DTOs;
+package br.com.sistema_de_vendas.dtos;
 
 import java.util.UUID;
 import br.com.sistema_de_vendas.models.NcmModel;

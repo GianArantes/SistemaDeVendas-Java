@@ -14,8 +14,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.ProdutoTabelaPrecoDTO;
 import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 import br.com.sistema_de_vendas.repositories.ProdutoRepository;
 import br.com.sistema_de_vendas.repositories.ProdutoTabelaPrecoRepository;

@@ -10,7 +10,7 @@ package br.com.sistema_de_vendas.services;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.sistema_de_vendas.DTOs.NcmDTO;
+import br.com.sistema_de_vendas.dtos.NcmDTO;
 import br.com.sistema_de_vendas.models.NcmModel;
 import br.com.sistema_de_vendas.repositories.NcmRepository;
 import lombok.RequiredArgsConstructor;

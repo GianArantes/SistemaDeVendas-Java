@@ -20,9 +20,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import br.com.sistema_de_vendas.DTOs.TabelaPrecoDTO;
-import br.com.sistema_de_vendas.DTOs.TabelaPrecoResponseDTO;
+
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.TabelaPrecoDTO;
+import br.com.sistema_de_vendas.dtos.TabelaPrecoResponseDTO;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import br.com.sistema_de_vendas.services.TabelaPrecoService;
 import jakarta.validation.Valid;

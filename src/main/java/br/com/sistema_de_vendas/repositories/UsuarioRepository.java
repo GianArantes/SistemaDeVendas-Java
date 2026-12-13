@@ -7,15 +7,21 @@
 
 package br.com.sistema_de_vendas.repositories;
 
+import java.util.Optional;
 import java.util.UUID;
-
 import org.springframework.data.jpa.repository.JpaRepository;
-
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 
+@Repository 
 public interface UsuarioRepository extends JpaRepository<UsuarioModel, UUID> {
     /**
      * Verifica se o email já está em uso por outro usuário.
      */
     boolean existsByEmail(String email);
+
+    @Query("SELECT t.usuario FROM TokenModel t WHERE t.token = :token")
+    Optional<UsuarioModel> buscarUsuarioPorToken(@Param("token") String token);
 }

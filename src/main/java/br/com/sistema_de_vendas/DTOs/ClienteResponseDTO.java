@@ -1,4 +1,4 @@
-package br.com.sistema_de_vendas.DTOs;
+package br.com.sistema_de_vendas.dtos;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -16,20 +16,22 @@ public record ClienteResponseDTO(
         EnderecoResponseDTO enderecoRegistro,
         EnderecoResponseDTO enderecoEntrega,
         EnderecoResponseDTO enderecoFaturamento,
-        ClienteStatus status
+        ClienteStatus status,
+        String situacaoCadastral
 ) {
     public static ClienteResponseDTO fromModel(ClienteModel model) {
         return new ClienteResponseDTO(
                 model.getId(),
                 model.getDataFundacao(),
-                model.getRazaoSocial(),
+                model.getNomeOficial(),
                 model.getNomeFantasia(),
-                model.getCnpj(),
+                model.getDocumento(),
                 model.getIe(),
                 EnderecoResponseDTO.fromModel(model.getEnderecoRegistro()),
                 EnderecoResponseDTO.fromModel(model.getEnderecoEntrega()),
                 EnderecoResponseDTO.fromModel(model.getEnderecoCobranca()),
-                model.getStatus()
+                model.getStatus(),
+                model.getSituacaoCadastral()
         );
     }
 

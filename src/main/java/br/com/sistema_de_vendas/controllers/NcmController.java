@@ -21,8 +21,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import br.com.sistema_de_vendas.DTOs.NcmDTO;
-import br.com.sistema_de_vendas.DTOs.NcmResponseDTO;
+
+import br.com.sistema_de_vendas.dtos.NcmDTO;
+import br.com.sistema_de_vendas.dtos.NcmResponseDTO;
 import br.com.sistema_de_vendas.models.NcmModel;
 import br.com.sistema_de_vendas.services.NcmService;
 import jakarta.validation.Valid;

@@ -19,9 +19,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoDTO;
-import br.com.sistema_de_vendas.DTOs.ProdutoTabelaPrecoResponseDTO;
+
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.ProdutoTabelaPrecoDTO;
+import br.com.sistema_de_vendas.dtos.ProdutoTabelaPrecoResponseDTO;
 import br.com.sistema_de_vendas.services.ProdutoTabelaPrecoService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;

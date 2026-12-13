@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.http.client.ClientHttpResponse;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import br.com.sistema_de_vendas.DTOs.ClienteCnpjResponseDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.CnpjResponseDTO;
 
 @Service
 public class ConsultaCnpjService {
@@ -26,7 +28,7 @@ public class ConsultaCnpjService {
                 .build();
     }
 
-    public ClienteCnpjResponseDTO consultar(String cnpj) {
+    public CnpjResponseDTO consultar(String cnpj) {
 
         String cnpjSanitizado = cnpj == null ? ""
                 : cnpj
@@ -130,13 +132,13 @@ public class ConsultaCnpjService {
         return resto < 2 ? 0 : 11 - resto;
     }
 
-    private ClienteCnpjResponseDTO toResponse(BrasilApiCnpjResponse api, String cnpjLimpo) {
-        return new ClienteCnpjResponseDTO(
+    private CnpjResponseDTO toResponse(BrasilApiCnpjResponse api, String cnpjLimpo) {
+        return new CnpjResponseDTO(
                 cnpjLimpo,
                 api.razaoSocial(),
                 api.nomeFantasia(),
                 api.dataAbertura(),
-                api.descricaoSituacaoCadastral(),
+                api.situacaoCadastral(),
                 api.cep(),
                 api.logradouro(),
                 api.numero(),
@@ -146,11 +148,12 @@ public class ConsultaCnpjService {
                 api.uf());
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record BrasilApiCnpjResponse(
             @JsonProperty("razao_social") String razaoSocial,
             @JsonProperty("nome_fantasia") String nomeFantasia,
-            @JsonProperty("descricao_situacao_cadastral") String descricaoSituacaoCadastral,
             @JsonProperty("data_inicio_atividade") String dataAbertura,
+            @JsonProperty ("descricao_situacao_cadastral") String situacaoCadastral,
             String cep,
             String logradouro,
             String numero,

@@ -11,8 +11,8 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-import br.com.sistema_de_vendas.DTOs.EnderecoDTO;
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.EnderecoDTO;
 
 public final class ValidationUtils {
 
@@ -50,7 +50,6 @@ public final class ValidationUtils {
         }
     }
 
-
     public static void assertValidUUID(String value, String fieldName) {
         try {
             UUID.fromString(value);
@@ -58,6 +57,7 @@ public final class ValidationUtils {
             throw new BusinessException(fieldName + " deve ser um UUID válido");
         }
     }
+
     public static void validateEnderecoDTO(EnderecoDTO dto, String fieldName) {
         if (dto == null) {
             throw new BusinessException(fieldName + " é obrigatório");
@@ -77,11 +77,18 @@ public final class ValidationUtils {
             throw new BusinessException(fieldName + " deve conter exatamente 8 dígitos");
         }
     }
+
     public static <E extends Enum<E>> void assertValidEnum(String value, Class<E> enumClass, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new BusinessException(fieldName + " não pode ser vazio ou nulo.");
+        }
+
+        String normalized = value.trim().toUpperCase();
         try {
-            Enum.valueOf(enumClass, value.toUpperCase());
+            Enum.valueOf(enumClass, normalized);
         } catch (IllegalArgumentException ex) {
-            throw new BusinessException(fieldName + " deve ser um valor válido de " + enumClass.getSimpleName());
+            throw new BusinessException(
+                    fieldName + " deve ser um valor válido de " + enumClass.getSimpleName());
         }
     }
 
@@ -105,4 +112,6 @@ public final class ValidationUtils {
             throw new BusinessException(fieldName + " não pode ser negativa");
         }
     }
+
+
 }

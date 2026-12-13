@@ -9,7 +9,7 @@ package br.com.sistema_de_vendas.services;
 
 import org.springframework.stereotype.Service;
 
-import br.com.sistema_de_vendas.DTOs.ProdutoLitragemDTO;
+import br.com.sistema_de_vendas.dtos.ProdutoLitragemDTO;
 import br.com.sistema_de_vendas.models.ProdutoLitragemModel;
 import br.com.sistema_de_vendas.repositories.ProdutoLitragemRepository;
 import lombok.RequiredArgsConstructor;

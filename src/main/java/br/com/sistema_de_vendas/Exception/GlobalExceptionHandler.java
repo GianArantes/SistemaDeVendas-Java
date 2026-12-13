@@ -15,7 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import br.com.sistema_de_vendas.DTOs.ErroDTO;
+import br.com.sistema_de_vendas.dtos.ErroDTO;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {

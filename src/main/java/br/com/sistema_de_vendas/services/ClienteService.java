@@ -8,12 +8,15 @@
 package br.com.sistema_de_vendas.services;
 
 import org.springframework.stereotype.Service;
-import br.com.sistema_de_vendas.DTOs.ClienteDTO;
-import br.com.sistema_de_vendas.DTOs.EnderecoDTO;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.ClienteDTO;
+import br.com.sistema_de_vendas.dtos.EnderecoDTO;
 import br.com.sistema_de_vendas.models.ClienteModel;
 import br.com.sistema_de_vendas.models.EnderecoModel;
 import br.com.sistema_de_vendas.models.Enum.ClienteStatus;
+import br.com.sistema_de_vendas.models.Enum.TipoPessoa;
 import br.com.sistema_de_vendas.repositories.ClienteRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -23,24 +26,35 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
-    
+    private final ConsultaCnpjService consultaCnpj;
+
+    @Transactional
     public ClienteModel cadastrar(ClienteDTO dto) {
         ClienteModel cliente = preparaClienteParaSalvar(dto);
         return clienteRepository.save(cliente);
     }
 
+    @Transactional
+    public ClienteModel preCadastroPJ(String cnpj) {
+        ClienteModel cliente = ClienteModel.toModel(consultaCnpj.consultar(cnpj));
+        cliente.setTipoPessoa(TipoPessoa.JURIDICA);
+        return clienteRepository.save(cliente);
+    }
 
+    @Transactional
     public ClienteModel atualizar(UUID id, ClienteDTO dto) {
-        validate(dto);
+        if (dto.tipoPessoa().equals(TipoPessoa.JURIDICA)) {
+            validate(dto);
+        }
         return clienteRepository.findById(id)
                 .map(clienteExistente -> {
-                    clienteExistente.setRazaoSocial(dto.razaoSocial());
+                    clienteExistente.setNomeOficial(dto.nomeOficial());
                     clienteExistente.setNomeFantasia(dto.nomeFantasia());
-                    clienteExistente.setCnpj(dto.cnpj());
+                    clienteExistente.setDocumento(dto.documento());
                     clienteExistente.setDataFundacao(dto.dataFundacao());
                     clienteExistente.setStatus(ClienteStatus.valueOf(dto.status()));
                     clienteExistente.setIe(dto.ie());
@@ -76,19 +90,20 @@ public class ClienteService {
                 }).orElseThrow(() -> new BusinessException("Cliente não encontrado"));
     }
 
-
     private ClienteModel preparaClienteParaSalvar(ClienteDTO dto) {
 
-        validate(dto);
+        if (dto.tipoPessoa().equals(TipoPessoa.JURIDICA)) {
+            validate(dto);
+        }
+
         ClienteModel cliente = new ClienteModel();
-        cliente.setRazaoSocial(dto.razaoSocial());
+        cliente.setNomeOficial(dto.nomeOficial());
         cliente.setNomeFantasia(dto.nomeFantasia());
-        cliente.setCnpj(dto.cnpj());
+        cliente.setDocumento(dto.documento());
         cliente.setDataFundacao(dto.dataFundacao());
         cliente.setIe(dto.ie());
         cliente.setEmail(dto.email());
         cliente.setTelefone(dto.telefone());
-        
 
         // Criamos a instância do endereço principal
 
@@ -115,10 +130,11 @@ public class ClienteService {
         } else {
             cliente.setStatus(ClienteStatus.ATIVO);
         }
-       
+
         return cliente;
     }
-   private EnderecoModel buildEnderecoModel(EnderecoDTO endereco) {
+
+    private EnderecoModel buildEnderecoModel(EnderecoDTO endereco) {
         if (isEnderecoVazio(endereco)) {
             return null; // Ou retorne um novo EnderecoModel() vazio, dependendo da sua regra
         }
@@ -133,7 +149,7 @@ public class ClienteService {
         return model;
     }
 
-        /**
+    /**
      * Retorna um boolean informando se os endereços são iguais ou não.
      */
 
@@ -155,16 +171,28 @@ public class ClienteService {
                 dto.logradouro() == null || dto.logradouro().isBlank();
     }
 
-
+    @Transactional(readOnly = true)
     public List<ClienteModel> listar() {
         return clienteRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
     public ClienteModel findById(UUID id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Cliente não encontrado"));
     }
 
+    @Transactional(readOnly = true)
+    public ClienteModel findByDocumento(String documento) {
+        return clienteRepository.findByDocumento(documento).orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsByDocumento(String documento) {
+        return clienteRepository.existsByDocumento(documento);
+    }
+
+    @Transactional
     public boolean deletar(UUID id) {
         if (!clienteRepository.existsById(id)) {
             return false;
@@ -174,12 +202,11 @@ public class ClienteService {
     }
 
     /**
-     * Valida os dados de um cliente antes de persistir.
+     * Valida os dados de um cliente PJ antes de persistir.
      */
     public void validate(ClienteDTO dto) {
-        assertNotBlank(dto.razaoSocial(), "razaoSocial");
-        assertNotBlank(dto.cnpj(), "cnpj");
-        assertCnpj(dto.cnpj(), "cnpj");
+        assertNotBlank(dto.nomeOficial(), "nomeOficial");
+        assertNotBlank(dto.documento(), "documento");
         assertNotBlank(dto.ie(), "ie");
         validateEnderecoDTO(dto.enderecoRegistro(), "enderecoRegistro");
         assertNotBlank(dto.email(), "email");

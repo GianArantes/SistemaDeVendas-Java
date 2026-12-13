@@ -9,10 +9,8 @@ package br.com.sistema_de_vendas.repositories;
 
 import java.util.Optional;
 import java.util.UUID;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
 import br.com.sistema_de_vendas.models.ClienteModel;
 
 @Repository
@@ -26,12 +24,12 @@ public interface ClienteRepository extends JpaRepository<ClienteModel, UUID> {
     /**
      * Verifica se já existe cliente cadastrado com o mesmo CNPJ.
      */
-    boolean existsByCnpj(String cnpj);
+    boolean existsByDocumento(String documento);
 
     /**
      * Busca cliente pelo CNPJ.
      */
-    Optional<ClienteModel> findByCnpj(String cnpj);
+    Optional<ClienteModel> findByDocumento(String documento);
 
 }
 

@@ -9,8 +9,9 @@ package br.com.sistema_de_vendas.services;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import br.com.sistema_de_vendas.DTOs.NcmEstadoDTO;
+
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.NcmEstadoDTO;
 import br.com.sistema_de_vendas.models.NcmEstadoModel;
 import br.com.sistema_de_vendas.models.NcmModel;
 import br.com.sistema_de_vendas.repositories.NcmEstadoRepository;
@@ -75,6 +76,7 @@ public class NcmEstadoService {
         return true;
     }
 
+    @Transactional(readOnly = true)
     public NcmEstadoModel buscarAliquota(NcmModel ncm, String estado){
 
      return ncmEstadoRepository.findByNcmCodigoAndEstadoIgnoreCase(ncm.getCodigo(), estado)
