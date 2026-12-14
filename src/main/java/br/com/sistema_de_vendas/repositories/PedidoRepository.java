@@ -5,13 +5,21 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import br.com.sistema_de_vendas.models.PedidoModel;
+import br.com.sistema_de_vendas.models.Enum.PedidoStatus;
 
-@Repository 
+@Repository
 public interface PedidoRepository extends JpaRepository<PedidoModel, Long> {
 
     List<PedidoModel> findAllByClienteIdAndVendedorId(UUID clienteId, UUID vendedorId);
 
+    List<PedidoModel> findAllByClienteId(UUID clienteId);
+
     List<PedidoModel> findAllByVendedorId(UUID vendedorId);
+
     void deleteAllByVendedorId(UUID vendedorId);
+
+    List<PedidoModel> findAllByStatus(PedidoStatus status);
+
+    List<PedidoModel> findAllByPasta_Id(Long pastaId);
 
 }

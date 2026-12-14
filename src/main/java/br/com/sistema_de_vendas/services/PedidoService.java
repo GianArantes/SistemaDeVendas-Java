@@ -17,6 +17,7 @@ import br.com.sistema_de_vendas.models.PedidoModel;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.models.Enum.Frete;
+import br.com.sistema_de_vendas.models.Enum.PedidoStatus;
 import br.com.sistema_de_vendas.repositories.PedidoRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -86,8 +87,15 @@ public class PedidoService {
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoResponseDTO> listarPorClienteEUsuario(UUID clienteId, UUID usuarioId) {
-        return pedidoRepository.findAllByClienteIdAndVendedorId(clienteId, usuarioId).stream()
+    public List<PedidoResponseDTO> listarPedidosParados(){
+        return pedidoRepository.findAllByStatus(PedidoStatus.PARADO).stream()
+                .map(PedidoResponseDTO::fromModel).toList();
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponseDTO> listarPorCliente(UUID clienteId) {
+        return pedidoRepository.findAllByClienteId(clienteId).stream()
                 .map(PedidoResponseDTO::fromModel).toList();
     }
 

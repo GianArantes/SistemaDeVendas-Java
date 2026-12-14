@@ -8,7 +8,8 @@ import br.com.sistema_de_vendas.models.Enum.TipoPrazo;
 public record PrazoInputDTO(
                 String prazo,
                 String tipoPrazo,
-                BigDecimal desconto
+                BigDecimal desconto,
+                Long pastaId
 
 ) {
         public PrazoModel toModel() {

@@ -2,7 +2,6 @@ package br.com.sistema_de_vendas.controllers;
 
 import java.util.List;
 import java.util.UUID;
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -51,11 +50,10 @@ public class PedidoController {
         return ResponseEntity.ok(pedidoService.listarPorUsuario(usuarioId));
     }
 
-    @GetMapping("/listarClienteEUsuario/{clienteId}/{usuarioId}")
-    public ResponseEntity<List<PedidoResponseDTO>> listarPorClienteEClienteUsuario(@PathVariable UUID clienteId,
-            @PathVariable UUID usuarioId) {
+    @GetMapping("/listarClienteEUsuario/{clienteId}/{pastaId}")
+    public ResponseEntity<List<PedidoResponseDTO>> listarPorCliente(@PathVariable UUID clienteId) {
 
-        return ResponseEntity.ok(pedidoService.listarPorClienteEUsuario(clienteId, usuarioId));
+        return ResponseEntity.ok(pedidoService.listarPorCliente(clienteId));
     }
 
     @PutMapping("/{id}")

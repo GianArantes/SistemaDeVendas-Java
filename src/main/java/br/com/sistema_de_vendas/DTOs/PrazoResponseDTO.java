@@ -9,7 +9,8 @@ public record PrazoResponseDTO(
         Long id,
         String prazo,
         BigDecimal desconto,
-        String tipoPrazo
+        String tipoPrazo,
+        Long pastaId
 
 ) {
     public static PrazoResponseDTO fromModel(PrazoModel prazo) {
@@ -17,7 +18,8 @@ public record PrazoResponseDTO(
                 prazo.getId(),
                 prazo.getPrazo(),
                 prazo.getDesconto(),
-                prazo.getTipoPrazo().name());
+                prazo.getTipoPrazo().name(),
+                prazo.getPasta().getId());
     }
 
     public PrazoModel toModel() {
