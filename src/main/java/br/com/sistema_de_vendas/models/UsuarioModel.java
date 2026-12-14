@@ -7,6 +7,8 @@
 
 package br.com.sistema_de_vendas.models;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import br.com.sistema_de_vendas.models.Enum.UsuarioRole;
@@ -16,14 +18,18 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "usuarios")
@@ -57,6 +63,11 @@ public class UsuarioModel {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UsuarioStatus status;
+
+    @ManyToMany(mappedBy = "usuarios", fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<PastaModel> pastas = new HashSet<>();
 
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "token_id", nullable = true)

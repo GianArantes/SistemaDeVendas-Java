@@ -1,5 +1,13 @@
+/*
+- Copyright (C) 2026 Gianpaolo Elias Arantes (GianArantes)
+- This program is free software: you can redistribute it and/or modify
+- it under the terms of the GNU General Public License as published by
+- the Free Software Foundation, either version 3 of the License.
+ */
+
 package br.com.sistema_de_vendas.services;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -7,26 +15,26 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.io.ByteArrayOutputStream;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.models.ClienteModel;
+import br.com.sistema_de_vendas.models.PedidoItemModel;
 import br.com.sistema_de_vendas.models.PedidoModel;
+import br.com.sistema_de_vendas.models.PrazoModel;
+import br.com.sistema_de_vendas.models.TabelaPrecoModel;
+import br.com.sistema_de_vendas.models.TransportadoraModel;
+import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.repositories.PedidoRepository;
 import lombok.RequiredArgsConstructor;
-
-
 
 @Service
 @RequiredArgsConstructor
 public class PedidoPdfService {
 
     private static final Locale PT_BR = Locale.of("pt", "BR");
-    private static final NumberFormat MOEDA = NumberFormat.getCurrencyInstance(PT_BR);
     private static final DateTimeFormatter DATA_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final PedidoRepository pedidoRepository;
-
-
 
     @Transactional(readOnly = true)
     public byte[] gerarPdfPorId(Long pedidoId) {
@@ -40,18 +48,40 @@ public class PedidoPdfService {
     private String montarHtml(PedidoModel pedido) {
         StringBuilder linhasItens = new StringBuilder();
 
-        // Exemplo adaptável aos campos reais do seu item de orçamento
-        pedido.getItens().forEach(item -> {
-            BigDecimal subtotal = item.getPrecoUnitario()
-                    .multiply(BigDecimal.valueOf(item.getQuantidade()));
+        if (pedido.getItens() != null && !pedido.getItens().isEmpty()) {
+            for (PedidoItemModel item : pedido.getItens()) {
+                BigDecimal precoUnitario = valorOuZero(item.getPrecoUnitario());
+                int quantidade = item.getQuantidade() != null ? item.getQuantidade() : 0;
+                BigDecimal subtotal = precoUnitario.multiply(BigDecimal.valueOf(quantidade));
+                String nomeProduto = (item.getProduto() != null)
+                        ? escaparHtml(item.getProduto().getNome())
+                        : "Produto não informado";
 
-            linhasItens.append("<tr>")
-                    .append("<td>").append(escaparHtml(item.getProduto().getNome())).append("</td>")
-                    .append("<td style='text-align:right;'>").append(item.getQuantidade()).append("</td>")
-                    .append("<td style='text-align:right;'>").append(MOEDA.format(item.getPrecoUnitario())).append("</td>")
-                    .append("<td style='text-align:right;'>").append(MOEDA.format(subtotal)).append("</td>")
-                    .append("</tr>");
-        });
+                linhasItens.append("<tr>")
+                        .append("<td>").append(nomeProduto).append("</td>")
+                        .append("<td class='num'>").append(quantidade).append("</td>")
+                        .append("<td class='num'>").append(formatarMoeda(precoUnitario)).append("</td>")
+                        .append("<td class='num'>").append(formatarMoeda(subtotal)).append("</td>")
+                        .append("</tr>");
+            }
+        } else {
+            linhasItens.append("<tr><td colspan='4' style='text-align:center;'>Nenhum item registrado.</td></tr>");
+        }
+
+        String numeroPedido = pedido.getId() != null ? String.valueOf(pedido.getId()) : "-";
+        String dataEmissao = pedido.getDataEmissao() != null ? pedido.getDataEmissao().format(DATA_FMT) : "-";
+        String estado = escaparHtml(valorOuTraco(pedido.getEstado()));
+        String cliente = formatarCliente(pedido.getCliente());
+        String vendedor = formatarVendedor(pedido.getVendedor());
+        String tabelaPreco = formatarTabelaPreco(pedido.getTabelaPreco());
+        String frete = pedido.getFrete() != null ? escaparHtml(pedido.getFrete().name()) : "-";
+        String transportadora = formatarTransportadora(pedido.getTransportadora());
+        String prazo = formatarPrazo(pedido.getPrazo());
+
+        String blocoObservacao = (pedido.getObservacao() != null && !pedido.getObservacao().isBlank())
+                ? "<div class='obs'><strong>Observações:</strong><br/>"
+                        + escaparHtml(pedido.getObservacao()).replace("\n", "<br/>") + "</div>"
+                : "";
 
         return """
                 <!DOCTYPE html>
@@ -59,54 +89,161 @@ public class PedidoPdfService {
                 <head>
                   <meta charset="UTF-8" />
                   <style>
-                    body { font-family: Arial, sans-serif; font-size: 12px; color: #222; }
-                    h1 { font-size: 18px; margin-bottom: 4px; }
-                    table { width: 100%%; border-collapse: collapse; margin-top: 16px; }
-                    th, td { border: 1px solid #ccc; padding: 8px; }
-                    th { background-color: #f4f4f4; text-align: left; }
-                    .total { text-align: right; font-weight: bold; margin-top: 12px; font-size: 14px; }
+                    body { font-family: Arial, sans-serif; font-size: 11.5px; color: #222; margin: 24px; }
+                    .header { border-bottom: 2px solid #222; padding-bottom: 8px; margin-bottom: 14px; }
+                    h1 { font-size: 18px; margin: 0 0 4px 0; }
+                    .sub { color: #555; font-size: 11px; }
+                    table.info { width: 100%%; border-collapse: collapse; margin-bottom: 14px; }
+                    table.info td { border: 1px solid #ddd; padding: 6px 8px; vertical-align: top; }
+                    table.itens { width: 100%%; border-collapse: collapse; margin-top: 8px; }
+                    table.itens th, table.itens td { border: 1px solid #ccc; padding: 7px 8px; }
+                    table.itens th { background-color: #f2f2f2; text-align: left; }
+                    .num { text-align: right; }
+                    table.totais { width: 42%%; margin-left: auto; border-collapse: collapse; margin-top: 14px; }
+                    table.totais td { border: 1px solid #ddd; padding: 6px 8px; }
+                    table.totais tr.destaque td { background-color: #f2f2f2; font-weight: bold; font-size: 13px; }
+                    .obs { margin-top: 16px; border: 1px solid #ddd; background-color: #fafafa; padding: 8px 10px; }
                   </style>
                 </head>
                 <body>
-                  <h1>Orçamento</h1>
-                  <p><strong>Data:</strong> %s</p>
-                  <p><strong>Cliente:</strong> %s</p>
-                  <table>
+                  <div class="header">
+                    <h1>Pedido / Orçamento #%s</h1>
+                    <div class="sub">Data de Emissão: %s &nbsp;|&nbsp; UF Destino: %s</div>
+                  </div>
+
+                  <table class="info">
+                    <tr>
+                      <td style="width: 55%%;"><strong>Cliente:</strong> %s</td>
+                      <td style="width: 45%%;"><strong>Vendedor:</strong> %s</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tabela de Preço:</strong> %s</td>
+                      <td><strong>Prazo de Pagamento:</strong> %s</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tipo de Frete:</strong> %s</td>
+                      <td><strong>Transportadora:</strong> %s</td>
+                    </tr>
+                  </table>
+
+                  <table class="itens">
                     <thead>
                       <tr>
-                        <th>Item</th>
-                        <th style='text-align:right;'>Qtd</th>
-                        <th style='text-align:right;'>Unitário</th>
-                        <th style='text-align:right;'>Subtotal</th>
+                        <th>Produto / Item</th>
+                        <th class="num">Qtd</th>
+                        <th class="num">Unitário</th>
+                        <th class="num">Subtotal</th>
                       </tr>
                     </thead>
                     <tbody>
                       %s
                     </tbody>
                   </table>
-                  <p class="total">Total: %s</p>
+
+                  <table class="totais">
+                    <tr>
+                      <td>Valor Total Produtos:</td>
+                      <td class="num">%s</td>
+                    </tr>
+                    <tr>
+                      <td>Desconto:</td>
+                      <td class="num">%s</td>
+                    </tr>
+                    <tr>
+                      <td>Impostos:</td>
+                      <td class="num">%s</td>
+                    </tr>
+                    <tr class="destaque">
+                      <td>Valor Total:</td>
+                      <td class="num">%s</td>
+                    </tr>
+                  </table>
+
+                  %s
                 </body>
                 </html>
                 """.formatted(
-                pedido.getDataEmissao().format(DATA_FMT),
-                escaparHtml(pedido.getCliente().getNomeOficial()),
+                numeroPedido,
+                dataEmissao,
+                estado,
+                cliente,
+                vendedor,
+                tabelaPreco,
+                prazo,
+                frete,
+                transportadora,
                 linhasItens,
-                MOEDA.format(pedido.getValorTotal())
+                formatarMoeda(pedido.getValorTotalProdutos()),
+                formatarMoeda(pedido.getDesconto()),
+                formatarMoeda(pedido.getImpostos()),
+                formatarMoeda(pedido.getValorTotal()),
+                blocoObservacao
         );
     }
 
-private byte[] converterHtmlParaPdf(String html) {
-    try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-        PdfRendererBuilder builder = new PdfRendererBuilder();
-        builder.useFastMode();
-        builder.withHtmlContent(html, null);
-        builder.toStream(outputStream);
-        builder.run();
-        return outputStream.toByteArray();
-    } catch (IOException e) {
-        throw new IllegalStateException("Erro ao gerar PDF a partir do HTML do orçamento", e);
+    private String formatarCliente(ClienteModel cliente) {
+        if (cliente == null) {
+            return "Não informado";
+        }
+        return escaparHtml(valorOuTraco(cliente.getNomeOficial()));
     }
-}
+
+    private String formatarVendedor(UsuarioModel vendedor) {
+        if (vendedor == null) {
+            return "-";
+        }
+        String nome = (vendedor.getNomeCompleto() != null && !vendedor.getNomeCompleto().isBlank())
+                ? vendedor.getNomeCompleto()
+                : vendedor.getApelido();
+        return escaparHtml(valorOuTraco(nome));
+    }
+
+    private String formatarTabelaPreco(TabelaPrecoModel tabelaPreco) {
+        if (tabelaPreco == null) {
+            return "-";
+        }
+        return escaparHtml(valorOuTraco(tabelaPreco.getNomeTabela()));
+    }
+
+    private String formatarTransportadora(TransportadoraModel transportadora) {
+        if (transportadora == null) {
+            return "-";
+        }
+        return escaparHtml(valorOuTraco(transportadora.getRazaoSocial()));
+    }
+
+    private String formatarPrazo(PrazoModel prazo) {
+        if (prazo == null) {
+            return "-";
+        }
+        return escaparHtml(valorOuTraco(prazo.getPrazo()));
+    }
+
+    private String formatarMoeda(BigDecimal valor) {
+        NumberFormat moeda = NumberFormat.getCurrencyInstance(PT_BR);
+        return moeda.format(valorOuZero(valor));
+    }
+
+    private BigDecimal valorOuZero(BigDecimal valor) {
+        return valor != null ? valor : BigDecimal.ZERO;
+    }
+
+    private String valorOuTraco(String valor) {
+        return (valor != null && !valor.isBlank()) ? valor : "-";
+    }
+
+    private byte[] converterHtmlParaPdf(String html) {
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+            builder.useFastMode();
+            builder.withHtmlContent(html, null);
+            builder.toStream(outputStream);
+            builder.run();
+            return outputStream.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Erro ao gerar PDF a partir do HTML do pedido", e);
+        }
+    }
 
     private String escaparHtml(String texto) {
         if (texto == null) {

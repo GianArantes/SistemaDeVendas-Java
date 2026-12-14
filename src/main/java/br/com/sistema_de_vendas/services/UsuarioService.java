@@ -1,8 +1,8 @@
 /*
- * Copyright (C) 2026 Gianpaolo Elias Arantes (GianArantes)
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License.
+- Copyright (C) 2026 Gianpaolo Elias Arantes (GianArantes)
+- This program is free software: you can redistribute it and/or modify
+- it under the terms of the GNU General Public License as published by
+- the Free Software Foundation, either version 3 of the License.
  */
 
 package br.com.sistema_de_vendas.services;
@@ -11,45 +11,57 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.RedefinirSenhaInputDTO;
 import br.com.sistema_de_vendas.dtos.UsuarioDTO;
 import br.com.sistema_de_vendas.dtos.UsuarioSenhaInputDTO;
 import br.com.sistema_de_vendas.models.TokenModel;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.models.Enum.UsuarioRole;
 import br.com.sistema_de_vendas.models.Enum.UsuarioStatus;
+import br.com.sistema_de_vendas.repositories.PedidoRepository;
 import br.com.sistema_de_vendas.repositories.UsuarioRepository;
 import br.com.sistema_de_vendas.security.GeradorTokenService;
 import br.com.sistema_de_vendas.security.TokenDTO;
 import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
 @Service
-
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final EmailService emailService;
     private final GeradorTokenService geradorTokenService;
     private final String frontendUrl;
+    private final PedidoRepository pedidoRepository;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             EmailService emailService,
             GeradorTokenService geradorTokenService,
-            @Value("${app.frontend.url}") String frontendUrl) {
+            @Value("${app.frontend.url}") String frontendUrl,
+            PedidoRepository pedidoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.emailService = emailService;
         this.geradorTokenService = geradorTokenService;
         this.frontendUrl = frontendUrl;
+        this.pedidoRepository = pedidoRepository;
     }
 
+    @Transactional
     public void validarSenhaAntiga(UsuarioSenhaInputDTO dto) {
+        if (dto == null || dto.usuarioId() == null) {
+            throw new BusinessException("Usuário não informado");
+        }
+        assertNotBlank(dto.senhaAntiga(), "senhaAntiga");
+        assertNotBlank(dto.senhaNova(), "senhaNova");
+        assertMinLength(dto.senhaNova(), 6, "senhaNova");
+
         UsuarioModel usuario = usuarioRepository.findById(dto.usuarioId())
                 .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
+
         if (!validaSenhaCadastrada(dto.senhaAntiga(), usuario)) {
             throw new BusinessException("Senha antiga incorreta");
         }
@@ -57,48 +69,47 @@ public class UsuarioService {
         if (!validarSenhaNova(dto.senhaNova(), dto.confirmaSenhaNova())) {
             throw new BusinessException("Senhas não coincidem");
         }
+
         usuario.setSenha(dto.senhaNova());
         usuarioRepository.save(usuario);
     }
 
     public boolean validaSenhaCadastrada(String senhaAntiga, UsuarioModel usuario) {
+        if (senhaAntiga == null || usuario == null || usuario.getSenha() == null) {
+            return false;
+        }
         return senhaAntiga.equals(usuario.getSenha());
     }
 
     public boolean validarSenhaNova(String senhaNova, String confirmaSenhaNova) {
-        if (senhaNova != null && senhaNova.equals(confirmaSenhaNova)) {
-            return true;
-        }
-        return false;
+        return senhaNova != null && senhaNova.equals(confirmaSenhaNova);
     }
 
     @Transactional
     public UsuarioModel criarUsuario(UsuarioDTO dto, boolean exigirConfirmacaoEmail) {
         validarCamposComuns(dto);
+        assertNotBlank(dto.senha(), "senha");
+        assertMinLength(dto.senha(), 6, "senha");
         validarEmailDisponivelParaCadastro(dto.email());
 
-        UsuarioRole roleEnum = parseRole(dto.role());
+        UsuarioRole roleEnum = resolverRoleNaCriacao(dto.role());
+
         UsuarioStatus statusInicial = exigirConfirmacaoEmail
                 ? UsuarioStatus.BLOQUEADO
                 : resolverStatusNaCriacao(dto.status());
 
         UsuarioModel novoUsuario = new UsuarioModel();
-        aplicarDados(novoUsuario, dto, roleEnum, statusInicial);
+        aplicarDados(novoUsuario, dto, roleEnum, statusInicial, dto.senha());
         novoUsuario.setStatus(statusInicial);
 
         if (statusInicial == UsuarioStatus.BLOQUEADO) {
-            TokenDTO tokenGerado = geradorTokenService.gerarToken();
-            TokenModel token = new TokenModel();
-            token.setToken(tokenGerado.token());
-            token.setExpiraEm(tokenGerado.expiraEm());
-            token.setUsado(false);
-            novoUsuario.setToken(token);
+            novoUsuario.setToken(criarNovoToken(novoUsuario));
         }
 
         UsuarioModel salvo = usuarioRepository.save(novoUsuario);
 
         if (salvo.getToken() != null) {
-            enviarConfirmacaoCadastro(salvo.getEmail(), salvo.getApelido(), salvo.getToken().getToken());
+            enviarConfirmacaoCadastro(salvo.getEmail().trim(), salvo.getApelido().trim(), salvo.getToken().getToken());
         }
 
         return salvo;
@@ -126,7 +137,15 @@ public class UsuarioService {
                     UsuarioRole roleEnum = parseRole(dto.role());
                     UsuarioStatus statusEnum = parseStatus(dto.status());
 
-                    aplicarDados(usuarioExistente, dto, roleEnum, statusEnum);
+                    String senhaParaAplicar = (dto.senha() != null && !dto.senha().isBlank())
+                            ? dto.senha()
+                            : usuarioExistente.getSenha();
+
+                    if (dto.senha() != null && !dto.senha().isBlank()) {
+                        assertMinLength(dto.senha(), 6, "senha");
+                    }
+
+                    aplicarDados(usuarioExistente, dto, roleEnum, statusEnum, senhaParaAplicar);
                     return usuarioRepository.save(usuarioExistente);
                 });
     }
@@ -136,6 +155,7 @@ public class UsuarioService {
         if (!usuarioRepository.existsById(id)) {
             return false;
         }
+        apagarPedidosUsuario(id);
         usuarioRepository.deleteById(id);
         return true;
     }
@@ -150,15 +170,14 @@ public class UsuarioService {
     }
 
     private void validarCamposComuns(UsuarioDTO dto) {
+        if (dto == null) {
+            throw new BusinessException("Dados do usuário não informados");
+        }
         assertNotBlank(dto.nomeCompleto(), "nomeCompleto");
         assertNotBlank(dto.apelido(), "apelido");
         assertNotBlank(dto.email(), "email");
         assertEmail(dto.email().trim(), "email");
-        assertNotBlank(dto.senha(), "senha");
-        assertMinLength(dto.senha(), 6, "senha");
         assertNotBlank(dto.telefone(), "telefone");
-        assertNotBlank(dto.role(), "role");
-        assertValidEnum(dto.role().trim().toUpperCase(), UsuarioRole.class, "role");
     }
 
     private void validarEmailDisponivelParaCadastro(String email) {
@@ -173,6 +192,15 @@ public class UsuarioService {
         if (mudouEmail && usuarioRepository.existsByEmail(emailNormalizado)) {
             throw new BusinessException("Email já cadastrado");
         }
+    }
+
+    private UsuarioRole resolverRoleNaCriacao(String role) {
+        if (role == null || role.isBlank()) {
+            return UsuarioRole.REPRESENTANTE;
+        }
+        String normalizado = role.trim().toUpperCase();
+        assertValidEnum(normalizado, UsuarioRole.class, "role");
+        return UsuarioRole.valueOf(normalizado);
     }
 
     private UsuarioStatus resolverStatusNaCriacao(String status) {
@@ -192,28 +220,34 @@ public class UsuarioService {
         return UsuarioStatus.valueOf(status.trim().toUpperCase());
     }
 
-    private void aplicarDados(UsuarioModel destino, UsuarioDTO dto, UsuarioRole role, UsuarioStatus status) {
+    private void aplicarDados(
+            UsuarioModel destino,
+            UsuarioDTO dto,
+            UsuarioRole role,
+            UsuarioStatus status,
+            String senha) {
         destino.setNomeCompleto(dto.nomeCompleto().trim());
         destino.setApelido(dto.apelido().trim());
         destino.setEmail(dto.email().trim());
-        destino.setSenha(dto.senha());
+        destino.setSenha(senha);
         destino.setTelefone(dto.telefone().trim());
         destino.setRole(role);
         destino.setStatus(status);
     }
 
-    public void enviarConfirmacaoCadastro(String emailDestino, String nomeUsuario, String token) {
+public void enviarConfirmacaoCadastro(String emailDestino, String nomeUsuario, String token) {
+    String linkValidacao = frontendUrl + "/validar-conta?token=" + token;
+    String assunto = "Confirme seu cadastro";
+    String html = """
+            <p>Olá, %s.</p>
+            <p>Clique no link abaixo para validar sua conta:</p>
+            <p><a href="%s">Validar conta</a></p>
+            <p>Caso o link não funcione, informe o token manualmente: <strong>%s</strong></p>
+            <p>Este token expira em 15 minutos.</p>
+            """.formatted(nomeUsuario, linkValidacao, token);
 
-        String linkValidacao = frontendUrl + "/validar-conta?token=" + token;
-        String assunto = "Confirme seu cadastro";
-        String html = """
-                <p>Olá, %s.</p>
-                <p>Clique no link abaixo para validar sua conta:</p>
-                <p><a href="%s">Validar conta</a></p>
-                """.formatted(nomeUsuario, linkValidacao);
-
-        emailService.enviarHtml(emailDestino, assunto, html);
-    }
+    emailService.enviarHtml(emailDestino, assunto, html);
+}
 
     public void enviarRecuperacaoSenha(String emailDestino, String token) {
         String linkReset = frontendUrl + "/redefinir-senha?token=" + token;
@@ -230,17 +264,130 @@ public class UsuarioService {
 
     @Transactional
     public void validarTokenNovoUsuario(String token) {
+        assertNotBlank(token, "token");
+
         UsuarioModel usuario = usuarioRepository.buscarUsuarioPorToken(token)
                 .orElseThrow(() -> new BusinessException("Token ou usuário não encontrado"));
 
         TokenModel tokenModel = usuario.getToken();
-        if (tokenModel == null || tokenModel.isUsado() || Instant.now().isAfter(tokenModel.getExpiraEm())) {
-            throw new BusinessException("Token inválido, expirado ou já utilizado");
+        if (tokenModel == null) {
+            throw new BusinessException("Token inválido");
+        }
+        if (tokenModel.isUsado()) {
+            throw new BusinessException("Token já utilizado");
+        }
+        if (tokenModel.getExpiraEm() == null || Instant.now().isAfter(tokenModel.getExpiraEm())) {
+            throw new BusinessException("Token expirado");
         }
 
         tokenModel.setUsado(true);
         usuario.setStatus(UsuarioStatus.ATIVO);
         usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void esqueciSenha(String email) {
+        assertNotBlank(email, "email");
+        String emailNormalizado = email.trim();
+
+        UsuarioModel usuario = usuarioRepository.findByEmail(emailNormalizado)
+                .orElseThrow(() -> new BusinessException("Email não cadastrado"));
+
+        TokenModel novoToken = criarNovoToken(usuario);
+        usuario.setToken(novoToken);
+
+        usuarioRepository.save(usuario);
+
+        enviarRecuperacaoSenha(usuario.getEmail(), novoToken.getToken());
+    }
+
+    @Transactional
+    public void redefinirSenha(RedefinirSenhaInputDTO dto) {
+        if (dto == null) {
+            throw new BusinessException("Dados para redefinição de senha não informados");
+        }
+        assertNotBlank(dto.token(), "token");
+        assertNotBlank(dto.novaSenha(), "novaSenha");
+        assertMinLength(dto.novaSenha(), 6, "novaSenha");
+
+        String token = dto.token();
+        String novaSenha = dto.novaSenha();
+        String confirmaSenhaNova = dto.confirmaSenhaNova();
+
+        if (!validarSenhaNova(novaSenha, confirmaSenhaNova)) {
+            throw new BusinessException("Senhas não coincidem");
+        }
+
+        UsuarioModel usuario = usuarioRepository.buscarUsuarioPorToken(token)
+                .orElseThrow(() -> new BusinessException("Token ou usuário não encontrado"));
+
+        TokenModel tokenRecuperacao = usuario.getToken();
+        if (tokenRecuperacao == null) {
+            throw new BusinessException("Token inválido");
+        }
+        if (tokenRecuperacao.isUsado()) {
+            throw new BusinessException("Token já utilizado");
+        }
+        if (tokenRecuperacao.getExpiraEm() == null || Instant.now().isAfter(tokenRecuperacao.getExpiraEm())) {
+            throw new BusinessException("Token expirado");
+        }
+
+        usuario.setSenha(novaSenha);
+        tokenRecuperacao.setUsado(true);
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void apagarPedidosUsuario(UUID usuarioId) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new BusinessException("Usuário não encontrado");
+        }
+
+        pedidoRepository.deleteAllByVendedorId(usuarioId); // ou buscar e remover via repositório
+    }
+
+    public void bloquearUsuario(UUID usuarioId) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new BusinessException("Usuário não encontrado");
+        }
+
+        UsuarioModel usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
+        usuario.setStatus(UsuarioStatus.BLOQUEADO);
+        usuarioRepository.save(usuario);
+    }
+
+    private TokenModel criarNovoToken(UsuarioModel usuario) {
+        TokenDTO tokenGerado = geradorTokenService.gerarToken();
+        TokenModel token = new TokenModel();
+        token.setToken(tokenGerado.token());
+        token.setExpiraEm(tokenGerado.expiraEm());
+        token.setUsado(false);
+        token.setUsuario(usuario); // garante o preenchimento de usuario_id
+        return token;
+    }
+
+    @Transactional
+    public void reenviarTokenAtivacao(String email) {
+        assertNotBlank(email, "email");
+        String emailNormalizado = email.trim();
+
+        UsuarioModel usuario = usuarioRepository.findByEmail(emailNormalizado)
+                .orElseThrow(() -> new BusinessException("Email não cadastrado"));
+
+        if (usuario.getStatus() == UsuarioStatus.ATIVO) {
+            throw new BusinessException("Usuário já está ativo");
+        }
+
+        TokenModel novoToken = criarNovoToken(usuario);
+        usuario.setToken(novoToken);
+
+        UsuarioModel salvo = usuarioRepository.save(usuario);
+
+        enviarConfirmacaoCadastro(
+                salvo.getEmail().trim(),
+                salvo.getApelido().trim(),
+                salvo.getToken().getToken());
     }
 
 }

@@ -12,5 +12,6 @@ public interface PedidoRepository extends JpaRepository<PedidoModel, Long> {
     List<PedidoModel> findAllByClienteIdAndVendedorId(UUID clienteId, UUID vendedorId);
 
     List<PedidoModel> findAllByVendedorId(UUID vendedorId);
+    void deleteAllByVendedorId(UUID vendedorId);
 
 }

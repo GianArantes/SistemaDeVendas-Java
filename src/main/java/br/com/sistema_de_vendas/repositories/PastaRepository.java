@@ -1,0 +1,20 @@
+/*
+- Copyright (C) 2026 Gianpaolo Elias Arantes (GianArantes)
+- This program is free software: you can redistribute it and/or modify
+- it under the terms of the GNU General Public License as published by
+- the Free Software Foundation, either version 3 of the License.
+ */
+
+package br.com.sistema_de_vendas.repositories;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import br.com.sistema_de_vendas.models.PastaModel;
+
+public interface PastaRepository extends JpaRepository<PastaModel, Long> {
+
+    List<PastaModel> findAllByCriador_Id(UUID criadorId);
+}

@@ -20,7 +20,6 @@ public record UsuarioDTO(
         String senha,
         @NotBlank(message = "Telefone é obrigatório")
         String telefone,
-        @NotBlank(message = "Role é obrigatória")
         String role,
         String status
 

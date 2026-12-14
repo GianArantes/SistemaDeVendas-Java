@@ -22,6 +22,11 @@ public interface UsuarioRepository extends JpaRepository<UsuarioModel, UUID> {
      */
     boolean existsByEmail(String email);
 
+    /**
+     * Busca um usuário pelo seu email.
+     */
+    Optional<UsuarioModel> findByEmail(String email);
+
     @Query("SELECT t.usuario FROM TokenModel t WHERE t.token = :token")
     Optional<UsuarioModel> buscarUsuarioPorToken(@Param("token") String token);
 }

@@ -1,7 +1,10 @@
 package br.com.sistema_de_vendas.dtos;
 
+import java.util.UUID;
+
 public record UsuarioResponseDTO (
-      
+
+        UUID id,  
         String nomeCompleto,
         String apelido,
         String email,
@@ -12,6 +15,7 @@ public record UsuarioResponseDTO (
 
 public static UsuarioResponseDTO fromModel(br.com.sistema_de_vendas.models.UsuarioModel model) {
         return new UsuarioResponseDTO(
+            model.getId(),
             model.getNomeCompleto(),
             model.getApelido(),
             model.getEmail(),
