@@ -12,13 +12,17 @@ import br.com.sistema_de_vendas.dtos.PedidoItemInputDTO;
 import br.com.sistema_de_vendas.dtos.PedidoResponseDTO;
 import br.com.sistema_de_vendas.dtos.TransportadoraResponseDTO;
 import br.com.sistema_de_vendas.models.ClienteModel;
+import br.com.sistema_de_vendas.models.PastaModel;
 import br.com.sistema_de_vendas.models.PedidoItemModel;
 import br.com.sistema_de_vendas.models.PedidoModel;
+import br.com.sistema_de_vendas.models.PrazoModel;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.models.Enum.Frete;
 import br.com.sistema_de_vendas.models.Enum.PedidoStatus;
+import br.com.sistema_de_vendas.repositories.PastaRepository;
 import br.com.sistema_de_vendas.repositories.PedidoRepository;
+import br.com.sistema_de_vendas.repositories.PrazoRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -31,11 +35,16 @@ public class PedidoService {
     private final PedidoRepository pedidoRepository;
     private final ClienteService clienteService;
     private final TransportadoraService transportadoraService;
+    private final PastaRepository pastaRepository;
+    private final PrazoRepository prazoRepository; 
 
     @Transactional
     public PedidoResponseDTO cadastrar(PedidoInputDTO dto) {
 
         PedidoModel pedido = new PedidoModel();
+
+        PastaModel pasta = pastaRepository.findById(dto.pastaId()).orElseThrow(() -> new BusinessException("Pasta não encontrada"));
+        pedido.setPasta(pasta);
         if (dto.frete() == Frete.FOB) {
             if (dto.transportadoraId() == null) {
                 throw new BusinessException("Transportadora não informada");
@@ -115,7 +124,7 @@ public class PedidoService {
             if (clienteService.existsByDocumento(dto.cliente().getDocumento())) {
                 cliente = clienteService.findByDocumento(dto.cliente().getDocumento());
             } else {
-                cliente = clienteService.preCadastroPJ(dto.cliente().getDocumento());
+                cliente = clienteService.preCadastroPJ(dto.cliente().getDocumento(), dto.vendedorId().toString());
             }
             pedido.setCliente(cliente);
             estado = cliente.getEnderecoRegistro().getEstado();
@@ -131,7 +140,7 @@ public class PedidoService {
         UsuarioModel vendedor = usuarioService.buscarPorId(dto.vendedorId())
                 .orElseThrow(() -> new BusinessException("Vendedor não encontrado"));
 
-        TabelaPrecoModel tabelaPreco = tabelaPrecoService.buscarPorId(dto.tabelaPreco())
+        TabelaPrecoModel tabelaPreco = tabelaPrecoService.buscarPorId(dto.tabelaPrecoId())
                 .orElseThrow(() -> new BusinessException("Tabela de preço não encontrada"));
 
         pedido.setEstado(estado);
@@ -140,13 +149,17 @@ public class PedidoService {
         pedido.setTabelaPreco(tabelaPreco);
         pedido.setDesconto(dto.desconto());
 
+        PrazoModel prazo = prazoRepository.findById(dto.prazoId())
+                .orElseThrow(() -> new BusinessException("Prazo não encontrado"));
+        pedido.setPrazo(prazo);
+
         BigDecimal valorTotalProdutos = BigDecimal.ZERO;
         BigDecimal impostos = BigDecimal.ZERO;
         BigDecimal valorTotalBruto = BigDecimal.ZERO;
 
         for (PedidoItemInputDTO itemDto : dto.itens()) {
             PedidoItemModel itemModel = pedidoItemService.montarItem(dto.desconto(), itemDto, tabelaPreco,
-                    estado);
+                    estado, prazo);
             pedido.adicionarItem(itemModel);
 
             valorTotalProdutos = valorTotalProdutos.add(itemModel.getValorTotalSemImpostos());

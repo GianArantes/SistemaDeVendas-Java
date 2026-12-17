@@ -12,16 +12,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.dtos.ClienteDTO;
+import br.com.sistema_de_vendas.dtos.CnpjResponseDTO;
 import br.com.sistema_de_vendas.dtos.EnderecoDTO;
 import br.com.sistema_de_vendas.models.ClienteModel;
 import br.com.sistema_de_vendas.models.EnderecoModel;
+import br.com.sistema_de_vendas.models.UsuarioModel;
 import br.com.sistema_de_vendas.models.Enum.ClienteStatus;
 import br.com.sistema_de_vendas.models.Enum.TipoPessoa;
 import br.com.sistema_de_vendas.repositories.ClienteRepository;
+import br.com.sistema_de_vendas.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 
 import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,18 +35,23 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
     private final ConsultaCnpjService consultaCnpj;
+    private final UsuarioRepository usuarioRepository;
 
     @Transactional
     public ClienteModel cadastrar(ClienteDTO dto) {
         ClienteModel cliente = preparaClienteParaSalvar(dto);
+        cliente.setUsuario(buscaUsuarioModel(dto.usuarioId()));
         return clienteRepository.save(cliente);
     }
 
     @Transactional
-    public ClienteModel preCadastroPJ(String cnpj) {
-        ClienteModel cliente = ClienteModel.toModel(consultaCnpj.consultar(cnpj));
-        cliente.setTipoPessoa(TipoPessoa.JURIDICA);
-        return clienteRepository.save(cliente);
+    public ClienteModel preCadastroPJ(String cnpj, String usuarioId) {
+
+        CnpjResponseDTO dto = consultaCnpj.consultar(cnpj);
+
+        ClienteModel model = toModel(dto, usuarioId);
+        
+        return clienteRepository.save(model);
     }
 
     @Transactional
@@ -104,6 +113,8 @@ public class ClienteService {
         cliente.setIe(dto.ie());
         cliente.setEmail(dto.email());
         cliente.setTelefone(dto.telefone());
+        
+
 
         // Criamos a instância do endereço principal
 
@@ -212,5 +223,40 @@ public class ClienteService {
         assertNotBlank(dto.email(), "email");
         assertEmail(dto.email(), "email");
         assertNotBlank(dto.telefone(), "telefone");
+    }
+
+
+    private ClienteModel toModel(CnpjResponseDTO consulta, String usuarioId) {
+        ClienteModel model = new ClienteModel();
+        
+        model.setDocumento(consulta.cnpj());
+        model.setNomeOficial(consulta.razaoSocial());
+        model.setNomeFantasia(consulta.nomeFantasia());
+        model.setDataFundacao(LocalDate.parse(consulta.dataAbertura()));
+        model.setSituacaoCadastral(consulta.situacaoCadastral());
+
+        EnderecoModel endereco = new EnderecoModel();
+
+        endereco.setCep(consulta.cep());
+        endereco.setLogradouro(consulta.logradouro());
+        endereco.setNumero(consulta.numero());
+        endereco.setComplemento(consulta.complemento());
+        endereco.setBairro(consulta.bairro());
+        endereco.setCidade(consulta.cidade());
+        endereco.setEstado(consulta.uf());
+
+        model.setEnderecoRegistro(endereco);
+
+        model.setTipoPessoa(TipoPessoa.JURIDICA);
+        model.setStatus(ClienteStatus.ATIVO);
+
+        UsuarioModel usuario = usuarioRepository.findById(UUID.fromString(usuarioId)).orElseThrow(() -> new BusinessException("Usuário não encontrado!"));
+        model.setUsuario(usuario);
+
+        return model;
+    }
+
+    private UsuarioModel buscaUsuarioModel(UUID usuarioId){
+        return usuarioRepository.findById(usuarioId).orElseThrow(() -> new BusinessException("Usuário não encontrado!"));
     }
 }

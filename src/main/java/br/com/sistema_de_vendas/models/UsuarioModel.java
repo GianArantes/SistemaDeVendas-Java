@@ -7,10 +7,14 @@
 
 package br.com.sistema_de_vendas.models;
 
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import br.com.sistema_de_vendas.models.Enum.UsuarioRole;
 import br.com.sistema_de_vendas.models.Enum.UsuarioStatus;
 import jakarta.persistence.CascadeType;
@@ -35,7 +39,7 @@ import lombok.ToString;
 @Table(name = "usuarios")
 @NoArgsConstructor
 @Data
-public class UsuarioModel {
+public class UsuarioModel implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -72,5 +76,22 @@ public class UsuarioModel {
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "token_id", nullable = true)
     private TokenModel token;
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority(this.role.name()));
+    }
+
+    @Override
+    public String getPassword() {
+        return senha;
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    }
+
+    
 
 }

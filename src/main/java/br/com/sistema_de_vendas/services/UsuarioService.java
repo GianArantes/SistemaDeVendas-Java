@@ -8,15 +8,20 @@
 package br.com.sistema_de_vendas.services;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.sistema_de_vendas.Exception.BusinessException;
+import br.com.sistema_de_vendas.dtos.AtualizaSenhaDTO;
 import br.com.sistema_de_vendas.dtos.RedefinirSenhaInputDTO;
 import br.com.sistema_de_vendas.dtos.UsuarioDTO;
+import br.com.sistema_de_vendas.dtos.UsuarioResponseDTO;
 import br.com.sistema_de_vendas.dtos.UsuarioSenhaInputDTO;
 import br.com.sistema_de_vendas.models.TokenModel;
 import br.com.sistema_de_vendas.models.UsuarioModel;
@@ -24,7 +29,7 @@ import br.com.sistema_de_vendas.models.Enum.UsuarioRole;
 import br.com.sistema_de_vendas.models.Enum.UsuarioStatus;
 import br.com.sistema_de_vendas.repositories.PedidoRepository;
 import br.com.sistema_de_vendas.repositories.UsuarioRepository;
-import br.com.sistema_de_vendas.security.GeradorTokenService;
+import br.com.sistema_de_vendas.security.TokenService;
 import br.com.sistema_de_vendas.security.TokenDTO;
 import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
@@ -33,21 +38,24 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final EmailService emailService;
-    private final GeradorTokenService geradorTokenService;
+    private final TokenService tokenService;
     private final String frontendUrl;
     private final PedidoRepository pedidoRepository;
+    private final BCryptPasswordEncoder passwordEncoder;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             EmailService emailService,
-            GeradorTokenService geradorTokenService,
+            TokenService tokenService,
+            BCryptPasswordEncoder passwordEncoder,
             @Value("${app.frontend.url}") String frontendUrl,
             PedidoRepository pedidoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.emailService = emailService;
-        this.geradorTokenService = geradorTokenService;
+        this.tokenService = tokenService;
         this.frontendUrl = frontendUrl;
         this.pedidoRepository = pedidoRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -78,7 +86,7 @@ public class UsuarioService {
         if (senhaAntiga == null || usuario == null || usuario.getSenha() == null) {
             return false;
         }
-        return senhaAntiga.equals(usuario.getSenha());
+        return passwordEncoder.matches(senhaAntiga, passwordEncoder.encode(usuario.getSenha()));
     }
 
     public boolean validarSenhaNova(String senhaNova, String confirmaSenhaNova) {
@@ -99,7 +107,7 @@ public class UsuarioService {
                 : resolverStatusNaCriacao(dto.status());
 
         UsuarioModel novoUsuario = new UsuarioModel();
-        aplicarDados(novoUsuario, dto, roleEnum, statusInicial, dto.senha());
+        aplicarDados(novoUsuario, dto, roleEnum, statusInicial, passwordEncoder.encode(dto.senha()));
         novoUsuario.setStatus(statusInicial);
 
         if (statusInicial == UsuarioStatus.BLOQUEADO) {
@@ -196,7 +204,7 @@ public class UsuarioService {
 
     private UsuarioRole resolverRoleNaCriacao(String role) {
         if (role == null || role.isBlank()) {
-            return UsuarioRole.REPRESENTANTE;
+            return UsuarioRole.ROLE_REPRESENTANTE;
         }
         String normalizado = role.trim().toUpperCase();
         assertValidEnum(normalizado, UsuarioRole.class, "role");
@@ -235,19 +243,19 @@ public class UsuarioService {
         destino.setStatus(status);
     }
 
-public void enviarConfirmacaoCadastro(String emailDestino, String nomeUsuario, String token) {
-    String linkValidacao = frontendUrl + "/validar-conta?token=" + token;
-    String assunto = "Confirme seu cadastro";
-    String html = """
-            <p>Olá, %s.</p>
-            <p>Clique no link abaixo para validar sua conta:</p>
-            <p><a href="%s">Validar conta</a></p>
-            <p>Caso o link não funcione, informe o token manualmente: <strong>%s</strong></p>
-            <p>Este token expira em 15 minutos.</p>
-            """.formatted(nomeUsuario, linkValidacao, token);
+    public void enviarConfirmacaoCadastro(String emailDestino, String nomeUsuario, String token) {
+        String linkValidacao = frontendUrl + "/validar-conta?token=" + token;
+        String assunto = "Confirme seu cadastro";
+        String html = """
+                <p>Olá, %s.</p>
+                <p>Clique no link abaixo para validar sua conta:</p>
+                <p><a href="%s">Validar conta</a></p>
+                <p>Caso o link não funcione, informe o token manualmente: <strong>%s</strong></p>
+                <p>Este token expira em 15 minutos.</p>
+                """.formatted(nomeUsuario, linkValidacao, token);
 
-    emailService.enviarHtml(emailDestino, assunto, html);
-}
+        emailService.enviarHtml(emailDestino, assunto, html);
+    }
 
     public void enviarRecuperacaoSenha(String emailDestino, String token) {
         String linkReset = frontendUrl + "/redefinir-senha?token=" + token;
@@ -332,7 +340,7 @@ public void enviarConfirmacaoCadastro(String emailDestino, String nomeUsuario, S
             throw new BusinessException("Token expirado");
         }
 
-        usuario.setSenha(novaSenha);
+        usuario.setSenha(passwordEncoder.encode(novaSenha));
         tokenRecuperacao.setUsado(true);
         usuarioRepository.save(usuario);
     }
@@ -358,7 +366,7 @@ public void enviarConfirmacaoCadastro(String emailDestino, String nomeUsuario, S
     }
 
     private TokenModel criarNovoToken(UsuarioModel usuario) {
-        TokenDTO tokenGerado = geradorTokenService.gerarToken();
+        TokenDTO tokenGerado = tokenService.gerarTokenAtivacaoUsuarioOuSenha();
         TokenModel token = new TokenModel();
         token.setToken(tokenGerado.token());
         token.setExpiraEm(tokenGerado.expiraEm());
@@ -388,6 +396,66 @@ public void enviarConfirmacaoCadastro(String emailDestino, String nomeUsuario, S
                 salvo.getEmail().trim(),
                 salvo.getApelido().trim(),
                 salvo.getToken().getToken());
+    }
+
+    public UsuarioResponseDTO alterarSenha(AtualizaSenhaDTO dto) {
+        // 1. Recupera o email logado pelo Token
+        var email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        UsuarioModel usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new BusinessException("Erro ao obter o usuário logado pelo email"));
+
+        // 2. Verifica se a senha antiga é a correta
+
+        if (!passwordEncoder.matches(dto.senhaAntiga(), usuario.getSenha())) {
+            throw new RuntimeException("A senha antiga não confere com a senha registrada.");
+        }
+
+        // 3. Chama o método de atualização de senha no Pessoa Service.
+        atualizaSenha(usuario, dto.novaSenha(), dto.confirmaNovaSenha());
+
+    
+        return UsuarioResponseDTO.fromModel(usuario);
+    }
+
+    public List<String> validarSenha(String senha) {
+        List<String> erros = new ArrayList<>();
+
+        if (senha == null || senha.length() < 6) {
+            erros.add("A senha deve ter pelo menos 6 caracteres.");
+        }
+        if (!senha.matches(".*[A-Z].*")) {
+            erros.add("A senha deve conter pelo menos uma letra maiúscula.");
+        }
+        if (!senha.matches(".*[a-z].*")) {
+            erros.add("A senha deve conter pelo menos uma letra minúscula.");
+        }
+        if (!senha.matches(".*[0-9].*")) {
+            erros.add("A senha deve conter pelo menos um número.");
+        }
+        if (!senha.matches(".*[^a-zA-Z0-9].*")) {
+            erros.add("A senha deve conter pelo menos um símbolo (ex: @, #, $, %).");
+        }
+
+        return erros;
+    }
+
+
+
+        public void atualizaSenha(UsuarioModel usuario, String senhaNova, String confirmaSenha) {
+
+        // 1. Verifica se a nova senha é igual a confirmação de nova senha
+        if (!senhaNova.equals(confirmaSenha)) {
+            throw new RuntimeException("A nova senha e a confirmação de senha não confere.");
+        }
+        // 2. Verifica se a nova senha é uma senha válida
+        var erros = validarSenha(senhaNova);
+        if (!erros.isEmpty()) {
+            throw new RuntimeException(String.join("\n", erros));
+        }
+        // 3. Atualiza a senha
+        usuario.setSenha(passwordEncoder.encode(senhaNova));
+        usuarioRepository.save(usuario);
+
     }
 
 }

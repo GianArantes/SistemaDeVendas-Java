@@ -9,9 +9,16 @@ package br.com.sistema_de_vendas.models.Enum;
 
 public enum UsuarioRole {
 
-    ADMIN,
-    GESTAO,
-    REPRESENTANTE
+    ROLE_ADMIN("admin"),
+    ROLE_GESTAO("gerente"),
+    ROLE_REPRESENTANTEVIP("representante_vip"),
+    ROLE_REPRESENTANTE("representante");
 
+    private String role;
 
+    UsuarioRole(String role){ this.role = role; }
+
+    public String getRole() {
+        return role;
+    }
 }

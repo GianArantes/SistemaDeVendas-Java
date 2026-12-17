@@ -8,6 +8,7 @@
 package br.com.sistema_de_vendas.dtos;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 import br.com.sistema_de_vendas.models.Enum.TipoPessoa;
 import jakarta.validation.constraints.NotBlank;
@@ -15,6 +16,7 @@ import jakarta.validation.constraints.NotBlank;
 
 
 public record ClienteDTO(
+        UUID usuarioId,
         TipoPessoa tipoPessoa,
         String nomeOficial,
         LocalDate dataFundacao,

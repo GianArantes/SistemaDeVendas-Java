@@ -9,12 +9,14 @@ import br.com.sistema_de_vendas.models.Enum.Frete;
 
 public record PedidoInputDTO(
 
+                Long pastaId,
                 ClienteModel cliente,
                 String estado,
                 UUID vendedorId,
-                Long tabelaPreco,
+                Long tabelaPrecoId,
                 BigDecimal desconto,
                 List<PedidoItemInputDTO> itens,
+                Long prazoId,
                 Frete frete,
                 Long transportadoraId) {
 

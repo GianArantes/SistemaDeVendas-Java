@@ -27,8 +27,8 @@ import lombok.RequiredArgsConstructor;
 public class PastaService {
 
     private static final Set<UsuarioRole> PERFIS_GESTAO = Set.of(
-            UsuarioRole.ADMIN,
-            UsuarioRole.GESTAO
+            UsuarioRole.ROLE_ADMIN,
+            UsuarioRole.ROLE_GESTAO
     );
 
     private final PastaRepository pastaRepository;

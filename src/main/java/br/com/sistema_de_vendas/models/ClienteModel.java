@@ -9,8 +9,6 @@ package br.com.sistema_de_vendas.models;
 
 import java.time.LocalDate;
 import java.util.UUID;
-
-import br.com.sistema_de_vendas.dtos.CnpjResponseDTO;
 import br.com.sistema_de_vendas.models.Enum.ClienteStatus;
 import br.com.sistema_de_vendas.models.Enum.TipoPessoa;
 import jakarta.persistence.CascadeType;
@@ -41,8 +39,8 @@ public class ClienteModel {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "pasta_id", nullable = false)
-    private PastaModel pasta;
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private UsuarioModel usuario;
 
     @Column(nullable = true)
     private LocalDate dataFundacao;
@@ -87,28 +85,5 @@ public class ClienteModel {
 
     @Column(nullable = true, length = 30)
     private String situacaoCadastral;
-
-    public static ClienteModel toModel(CnpjResponseDTO dto) {
-        ClienteModel cliente = new ClienteModel();
-        cliente.setDocumento(dto.cnpj());
-        cliente.setStatus(ClienteStatus.ATIVO);
-        cliente.setSituacaoCadastral(dto.situacaoCadastral());
-        cliente.setDataFundacao(LocalDate.parse(dto.dataAbertura()));
-        cliente.setNomeOficial(dto.razaoSocial());
-        cliente.setNomeFantasia(dto.nomeFantasia());
-        cliente.setIe("");
-        EnderecoModel endereco = new EnderecoModel();
-        endereco.setLogradouro(dto.logradouro());
-        endereco.setNumero(dto.numero());
-        endereco.setComplemento(dto.complemento());
-        endereco.setBairro(dto.bairro());
-        endereco.setCidade(dto.cidade());
-        endereco.setEstado(dto.uf());
-        endereco.setCep(dto.cep());
-        cliente.enderecoRegistro = endereco;
-        cliente.enderecoCobranca = endereco;
-        cliente.enderecoEntrega = endereco;
-        return cliente;
-    }
 
 }

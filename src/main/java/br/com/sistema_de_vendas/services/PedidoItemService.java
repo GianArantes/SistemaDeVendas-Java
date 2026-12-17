@@ -10,6 +10,7 @@ import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.dtos.PedidoItemInputDTO;
 import br.com.sistema_de_vendas.models.NcmEstadoModel;
 import br.com.sistema_de_vendas.models.PedidoItemModel;
+import br.com.sistema_de_vendas.models.PrazoModel;
 import br.com.sistema_de_vendas.models.ProdutoModel;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class PedidoItemService {
 
         @Transactional(readOnly = true)
         public PedidoItemModel montarItem(BigDecimal desconto, PedidoItemInputDTO dto, TabelaPrecoModel tabela,
-                        String estado) {
+                        String estado, PrazoModel prazo) {
                 ProdutoModel produto = produtoService.buscarPorId(dto.idProduto())
                                 .orElseThrow(() -> new BusinessException("Produto não encontrado"));
 
@@ -38,6 +39,14 @@ public class PedidoItemService {
                 BigDecimal precoUnitario = precoTabela
                                 .multiply(BigDecimal.ONE.subtract(fatorDesconto))
                                 .setScale(2, RoundingMode.HALF_UP);
+
+                BigDecimal descontoPrazo = desconto != null ? desconto : BigDecimal.ZERO;
+                BigDecimal descontoPrazoInformado = descontoPrazo.divide(CEM, 4, RoundingMode.HALF_UP);
+
+                precoUnitario = precoUnitario
+                                .multiply(BigDecimal.ONE.subtract(descontoPrazoInformado))
+                                .setScale(2, RoundingMode.HALF_UP);
+
 
                 BigDecimal ipiAliquota = produto.getIpi().divide(CEM, 6, RoundingMode.HALF_UP);
                 BigDecimal ipiValor = precoUnitario
