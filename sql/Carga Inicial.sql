@@ -45,9 +45,10 @@ INSERT INTO public.ncm_aliquota_estado (id,aliquota,estado,ncm_id) VALUES
 	 ('70368c67-5c33-495b-9320-a46f3e51bf3c'::uuid,23.23,'TO','8d28c4f5-e77a-45b8-b73b-366405262f76'::uuid)
 	 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.usuarios (id,apelido,email,nome_completo,"role",senha,status,telefone,token_id) VALUES
-	 ('3dc3fb30-2317-4f75-932d-1a38a651267c'::uuid,'Gian','gian_arantes@hotmail.com','Gianpaolo Elias Arantes','ADMIN','ABC123','ATIVO','13991953399',NULL)
-	 ON CONFLICT (id) DO NOTHING;
+-- Inativado esse Insert pois o usuário está sendo cadastrado via Data Initializer
+--INSERT INTO public.usuarios (id,apelido,email,nome_completo,"role",senha,status,telefone,token_id) VALUES
+--	 ('3dc3fb30-2317-4f75-932d-1a38a651267c'::uuid,'Gian','gian_arantes@hotmail.com','Gianpaolo Elias Arantes','ADMIN','ABC123','ATIVO','13991953399',NULL)
+--	 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.pastas (id, ativa, descricao, nome, criador_id) VALUES
 	 (1, true, 'Indústria de Diluentes e Solventes', 'Itaquá', '3dc3fb30-2317-4f75-932d-1a38a651267c'::uuid)
