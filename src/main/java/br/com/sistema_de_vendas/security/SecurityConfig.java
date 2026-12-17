@@ -1,4 +1,5 @@
 package br.com.sistema_de_vendas.security;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -19,9 +20,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-
-    CustomUserDetailsService customUserDetailsService;
-
     private final SecurityFilter securityFilter;
 
     @Bean
@@ -32,23 +30,39 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
-
-                        // Liberação de Options para o CORS
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                       
 
                         // --- LIBERAÇÃO DO SWAGGER ---
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
                                 "/v3/api-docs/**",
+                                "/api-docs/**",
                                 "/swagger-ui/**",
-                                "/swagger-ui.html")
+                                "/swagger-ui.html",
+                                "/swagger-resources/**",
+                                "/docs/**", // caminho parametrizado no application.properties
+                                "/webjars/**")
                         .permitAll()
                         // ----------------------------
 
                         // 1. Rotas de Sempre liberadas
-                        .requestMatchers("/auth/**").permitAll()
-
+                        .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
 
                         // 2. Rotas de Moderação (Protegidas)
+
+                        // Restrição por Role: Apenas ADMIN podem deletar
+                        .requestMatchers(HttpMethod.DELETE, "/clientes/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/ncms/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/ncms-estados/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/pastas/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/litragem/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/produtos/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/transportadoras/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/categorias/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/usuarios/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/tabela-preco/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/produto-tabela-preco/**").hasAuthority("ROLE_ADMIN")
+
                         // Aqui TUDO exige autenticação
                         .requestMatchers("/clientes/**").authenticated()
                         .requestMatchers("/cnpj/**").authenticated()
@@ -65,23 +79,8 @@ public class SecurityConfig {
                         .requestMatchers("/transportadoras/**").authenticated()
                         .requestMatchers("/usuarios/**").authenticated()
 
-                        // Restrição por Role: Apenas ADMIN podem deletar
-                        .requestMatchers(HttpMethod.DELETE, "/clientes/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/ncms/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/ncms-estados/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/pastas/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/litragem/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/produtos/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/transportadoras/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/categorias/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/usuarios/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/tabela-preco/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/produto-tabela-preco/**").hasAuthority("ROLE_ADMIN")
-                        
-                    
-
                         // Demais partes livres (à testar as funcionalidades)
-                        .anyRequest().permitAll())
+                        .anyRequest().authenticated())
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

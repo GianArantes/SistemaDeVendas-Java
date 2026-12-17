@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 import br.com.sistema_de_vendas.dtos.LoginDTO;
 import br.com.sistema_de_vendas.dtos.LoginResponseDTO;
 import br.com.sistema_de_vendas.dtos.RedefinirSenhaInputDTO;
@@ -27,8 +28,9 @@ public class AuthController {
     private final TokenService tokenService;
     private final UsuarioService usuarioService;
 
-    @RequestMapping("/login")
-    public ResponseEntity<LoginResponseDTO> login(LoginDTO loginDTO) {
+    
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginDTO loginDTO) {
 
         // 1. Cria o objeto de autenticação com e-mail e senha
         var loginSenha = new UsernamePasswordAuthenticationToken(loginDTO.email(), loginDTO.senha());
