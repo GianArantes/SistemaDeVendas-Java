@@ -32,14 +32,27 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/ncms")
 @AllArgsConstructor
+/**
+ * Classe NcmController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class NcmController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final NcmService ncmService;
 
     /**
      * Registra um novo NCM na base de dados.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrarNcm.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<NcmModel> cadastrarNcm(@Valid @RequestBody NcmDTO ncm) {
 
         NcmModel salvo = ncmService.cadastrar(ncm);
@@ -51,6 +64,14 @@ public class NcmController {
      * Atualiza um NCM existente pelo seu identificador.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizarNcm.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<NcmModel> atualizarNcm(@PathVariable UUID id,
             NcmDTO ncm) {
         return ncmService.atualizar(id, ncm)
@@ -62,6 +83,14 @@ public class NcmController {
      * Retorna os dados de um NCM pelo id.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de getNcm.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<NcmModel> getNcm(@PathVariable UUID id) {
         return ncmService.buscarPorId(id)
                 .map(ResponseEntity::ok)
@@ -72,6 +101,14 @@ public class NcmController {
      * Lista todos os NCMs cadastrados.
      */
     @GetMapping("/listar")
+    /**
+     * Executa a responsabilidade de listarNcms.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<List<NcmResponseDTO>> listarNcms() {
     
         return ResponseEntity.ok(ncmService.listar()
@@ -85,6 +122,14 @@ public class NcmController {
      * Remove um NCM pelo id.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de deletarNcm.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> deletarNcm(@PathVariable UUID id) {
         boolean removido = ncmService.deletar(id);
         if (!removido) {
@@ -93,3 +138,4 @@ public class NcmController {
         return ResponseEntity.noContent().build();
     }
 }
+

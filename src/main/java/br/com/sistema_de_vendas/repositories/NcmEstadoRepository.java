@@ -15,6 +15,10 @@ import org.springframework.stereotype.Repository;
 import br.com.sistema_de_vendas.models.NcmEstadoModel;
 
 @Repository
+/**
+ * Classe NcmEstadoRepository do pacote br.com.sistema_de_vendas.repositories.
+ * Responsável pelas responsabilidades de interface relacionadas ao fluxo da aplicação.
+ */
 public interface NcmEstadoRepository extends JpaRepository<NcmEstadoModel, UUID> {
 
     /**
@@ -28,3 +32,4 @@ public interface NcmEstadoRepository extends JpaRepository<NcmEstadoModel, UUID>
     Optional<NcmEstadoModel> findByNcmCodigoAndEstadoIgnoreCase(String codigo, String estado);
 
 }
+

@@ -28,20 +28,29 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @Table(name = "ncm_aliquota_estado", uniqueConstraints = @UniqueConstraint(columnNames = {"ncm_id", "estado"}))
+/**
+ * Classe NcmEstadoModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class NcmEstadoModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UUID id;
 
     @Column(nullable = false, length = 2)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String estado;
 
     @Column(nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private BigDecimal aliquota;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "ncm_id", nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private NcmModel ncm;
 
 }
+

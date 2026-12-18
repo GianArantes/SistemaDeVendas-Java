@@ -28,14 +28,27 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/pastas")
 @RequiredArgsConstructor
+/**
+ * Classe PastaController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class PastaController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final PastaService pastaService;
 
     /**
      * Cria uma nova pasta vinculada ao criador informado.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de criar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<PastaResponseDTO> criar(@RequestBody PastaDTO dto) {
         PastaModel criada = pastaService.criarPasta(dto.nome(), dto.descricao(), dto.criadorId());
         return ResponseEntity.status(HttpStatus.CREATED).body(PastaResponseDTO.fromModel(criada));
@@ -45,6 +58,14 @@ public class PastaController {
      * Lista pastas visíveis para o usuário informado (todas para gestão/admin, apenas criadas por ele para demais).
      */
     @GetMapping
+    /**
+     * Executa a responsabilidade de listarPorUsuario.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<List<PastaResponseDTO>> listarPorUsuario(@RequestParam UUID usuarioId) {
         List<PastaResponseDTO> resposta = pastaService.listarPastasPorUsuario(usuarioId)
                 .stream()
@@ -57,6 +78,14 @@ public class PastaController {
      * Atribui manualmente uma pasta a outro usuário (exige solicitante com perfil de gestão ou admin).
      */
     @PostMapping("/{pastaId}/atribuir")
+    /**
+     * Executa a responsabilidade de atribuirUsuario.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<PastaResponseDTO> atribuirUsuario(
             @PathVariable Long pastaId,
             @RequestBody AtribuirPastaDTO dto) {

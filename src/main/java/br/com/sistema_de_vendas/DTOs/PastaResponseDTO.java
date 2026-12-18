@@ -14,6 +14,10 @@ import java.util.stream.Collectors;
 import br.com.sistema_de_vendas.models.PastaModel;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 
+/**
+ * Classe PastaResponseDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record PastaResponseDTO(
         Long id,
         String nome,
@@ -24,6 +28,14 @@ public record PastaResponseDTO(
         Set<UUID> usuarioIds
 ) {
 
+    /**
+     * Executa a responsabilidade de fromModel.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public static PastaResponseDTO fromModel(PastaModel pasta) {
         UUID criadorId = pasta.getCriador() != null ? pasta.getCriador().getId() : null;
         String criadorNome = resolverNomeUsuario(pasta.getCriador());
@@ -44,6 +56,14 @@ public record PastaResponseDTO(
         );
     }
 
+    /**
+     * Executa a responsabilidade de resolverNomeUsuario.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private static String resolverNomeUsuario(UsuarioModel usuario) {
         if (usuario == null) {
             return null;

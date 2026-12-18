@@ -14,6 +14,10 @@ import org.springframework.stereotype.Repository;
 import br.com.sistema_de_vendas.models.ClienteModel;
 
 @Repository
+/**
+ * Classe ClienteRepository do pacote br.com.sistema_de_vendas.repositories.
+ * Responsável pelas responsabilidades de interface relacionadas ao fluxo da aplicação.
+ */
 public interface ClienteRepository extends JpaRepository<ClienteModel, UUID> {
 
     /**
@@ -32,4 +36,5 @@ public interface ClienteRepository extends JpaRepository<ClienteModel, UUID> {
     Optional<ClienteModel> findByDocumento(String documento);
 
 }
+
 

@@ -31,13 +31,28 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Classe ClienteService do pacote br.com.sistema_de_vendas.services.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ClienteService {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ClienteRepository clienteRepository;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ConsultaCnpjService consultaCnpj;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final UsuarioRepository usuarioRepository;
 
     @Transactional
+    /**
+     * Executa a responsabilidade de cadastrar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ClienteModel cadastrar(ClienteDTO dto) {
         ClienteModel cliente = preparaClienteParaSalvar(dto);
         cliente.setUsuario(buscaUsuarioModel(dto.usuarioId()));
@@ -45,6 +60,14 @@ public class ClienteService {
     }
 
     @Transactional
+    /**
+     * Executa a responsabilidade de preCadastroPJ.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ClienteModel preCadastroPJ(String cnpj, String usuarioId) {
 
         CnpjResponseDTO dto = consultaCnpj.consultar(cnpj);
@@ -55,6 +78,14 @@ public class ClienteService {
     }
 
     @Transactional
+    /**
+     * Executa a responsabilidade de atualizar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ClienteModel atualizar(UUID id, ClienteDTO dto) {
         if (dto.tipoPessoa().equals(TipoPessoa.JURIDICA)) {
             validate(dto);
@@ -99,6 +130,14 @@ public class ClienteService {
                 }).orElseThrow(() -> new BusinessException("Cliente não encontrado"));
     }
 
+    /**
+     * Executa a responsabilidade de preparaClienteParaSalvar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private ClienteModel preparaClienteParaSalvar(ClienteDTO dto) {
 
         if (dto.tipoPessoa().equals(TipoPessoa.JURIDICA)) {
@@ -145,6 +184,14 @@ public class ClienteService {
         return cliente;
     }
 
+    /**
+     * Executa a responsabilidade de buildEnderecoModel.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private EnderecoModel buildEnderecoModel(EnderecoDTO endereco) {
         if (isEnderecoVazio(endereco)) {
             return null; // Ou retorne um novo EnderecoModel() vazio, dependendo da sua regra
@@ -183,27 +230,67 @@ public class ClienteService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de listar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public List<ClienteModel> listar() {
         return clienteRepository.findAll();
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de findById.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ClienteModel findById(UUID id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Cliente não encontrado"));
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de findByDocumento.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ClienteModel findByDocumento(String documento) {
         return clienteRepository.findByDocumento(documento).orElse(null);
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de existsByDocumento.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public boolean existsByDocumento(String documento) {
         return clienteRepository.existsByDocumento(documento);
     }
 
     @Transactional
+    /**
+     * Executa a responsabilidade de deletar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public boolean deletar(UUID id) {
         if (!clienteRepository.existsById(id)) {
             return false;
@@ -226,6 +313,14 @@ public class ClienteService {
     }
 
 
+    /**
+     * Executa a responsabilidade de toModel.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private ClienteModel toModel(CnpjResponseDTO consulta, String usuarioId) {
         ClienteModel model = new ClienteModel();
         
@@ -256,7 +351,16 @@ public class ClienteService {
         return model;
     }
 
+    /**
+     * Executa a responsabilidade de buscaUsuarioModel.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private UsuarioModel buscaUsuarioModel(UUID usuarioId){
         return usuarioRepository.findById(usuarioId).orElseThrow(() -> new BusinessException("Usuário não encontrado!"));
     }
 }
+

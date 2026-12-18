@@ -32,14 +32,27 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/ncms-estados")
 @AllArgsConstructor
+/**
+ * Classe NcmEstadoController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class NcmEstadoController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final NcmEstadoService ncmEstadoService;
 
     /**
      * Cadastra um estado de NCM com alíquota e referência ao NCM.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrarNcmEstado.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<NcmEstadoModel> cadastrarNcmEstado(@Valid @RequestBody NcmEstadoDTO ncmEstado) {
         NcmEstadoModel salvo = ncmEstadoService.cadastrar(ncmEstado);
         return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
@@ -49,6 +62,14 @@ public class NcmEstadoController {
      * Atualiza um registro de NCM por estado.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizarNcmEstado.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<NcmEstadoModel> atualizarNcmEstado(@Valid @PathVariable UUID id,
             @RequestBody NcmEstadoDTO ncmEstado) {
         return ncmEstadoService.atualizar(id, ncmEstado)
@@ -60,6 +81,14 @@ public class NcmEstadoController {
      * Remove um registro de NCM por estado.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de deletarUsuario.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> deletarUsuario(@PathVariable UUID id) {
         return ncmEstadoService.deletar(id)
                 ? ResponseEntity.noContent().build()
@@ -70,6 +99,14 @@ public class NcmEstadoController {
      * Recupera um registro de NCM por seu id.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<NcmEstadoResponseDTO> buscarPorId(@PathVariable UUID id) {
 
         return ResponseEntity.ok(ncmEstadoService.buscarPorId(id)
@@ -81,6 +118,14 @@ public class NcmEstadoController {
      * Lista todos os estados de um NCM ordenados por nome do estado.
      */
     @GetMapping("/listar/{id}")
+    /**
+     * Executa a responsabilidade de listarNcmsEstados.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<List<NcmEstadoResponseDTO>> listarNcmsEstados(@PathVariable UUID id) {
 
         return ResponseEntity.ok(ncmEstadoService.listar(id)
@@ -89,3 +134,4 @@ public class NcmEstadoController {
                 .toList());
     }
 }
+

@@ -9,6 +9,10 @@ package br.com.sistema_de_vendas.dtos;
 
 import java.util.UUID;
 
+/**
+ * Classe AtribuirPastaDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record AtribuirPastaDTO(
         UUID usuarioAlvoId,
         UUID solicitanteId

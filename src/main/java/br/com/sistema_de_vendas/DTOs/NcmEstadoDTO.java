@@ -10,6 +10,10 @@ package br.com.sistema_de_vendas.dtos;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+/**
+ * Classe NcmEstadoDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record NcmEstadoDTO(UUID ncmId, String estado, BigDecimal aliquota) {
 
 }

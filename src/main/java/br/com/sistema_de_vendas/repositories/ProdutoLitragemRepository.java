@@ -13,6 +13,10 @@ import br.com.sistema_de_vendas.models.ProdutoLitragemModel;
 
 
 @Repository
+/**
+ * Classe ProdutoLitragemRepository do pacote br.com.sistema_de_vendas.repositories.
+ * Responsável pelas responsabilidades de interface relacionadas ao fluxo da aplicação.
+ */
 public interface ProdutoLitragemRepository extends JpaRepository<ProdutoLitragemModel, Long>{
 
     

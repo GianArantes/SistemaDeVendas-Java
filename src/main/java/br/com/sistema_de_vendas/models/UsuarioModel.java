@@ -39,33 +39,45 @@ import lombok.ToString;
 @Table(name = "usuarios")
 @NoArgsConstructor
 @Data
+/**
+ * Classe UsuarioModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class UsuarioModel implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UUID id;
 
     @Column(nullable = false, length = 200)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String nomeCompleto;
 
     @Column(nullable = false, length = 100)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String apelido;
 
     @Column(nullable = false, unique = true, length = 100)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String email;
 
     @Column(nullable = false, length = 200)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String senha;
 
     @Column(nullable = false, length = 30)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String telefone;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UsuarioRole role;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UsuarioStatus status;
 
     @ManyToMany(mappedBy = "usuarios", fetch = FetchType.LAZY)
@@ -75,19 +87,44 @@ public class UsuarioModel implements UserDetails {
 
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "token_id", nullable = true)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private TokenModel token;
 
     @Override
+    /**
+     * Executa a responsabilidade de getAuthorities.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(this.role.name()));
     }
 
     @Override
+    /**
+     * Executa a responsabilidade de getPassword.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public String getPassword() {
         return senha;
     }
 
     @Override
+    /**
+     * Executa a responsabilidade de getUsername.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public String getUsername() {
         return email;
     }
@@ -95,3 +132,4 @@ public class UsuarioModel implements UserDetails {
     
 
 }
+

@@ -15,6 +15,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import br.com.sistema_de_vendas.models.PastaModel;
 
+/**
+ * Classe PastaRepository do pacote br.com.sistema_de_vendas.repositories.
+ * Responsável pelas responsabilidades de interface relacionadas ao fluxo da aplicação.
+ */
 public interface PastaRepository extends JpaRepository<PastaModel, Long> {
     @Override
     @EntityGraph(attributePaths = {"criador", "usuarios"})

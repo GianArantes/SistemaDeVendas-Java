@@ -13,11 +13,24 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/dados-externos")
 @RequiredArgsConstructor
+/**
+ * Classe DadosExternosController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class DadosExternosController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ConsultaCnpjService consultaCnpjService;
 
     @GetMapping("/cnpj/{cnpj}")
+    /**
+     * Executa a responsabilidade de buscarPorCnpj.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<CnpjResponseDTO> buscarPorCnpj(@PathVariable String cnpj) {
 
         String cnpjLimpo = cnpj == null ? "" : cnpj.replaceAll("\\D", "");
@@ -29,3 +42,4 @@ public class DadosExternosController {
     }
 
 }
+

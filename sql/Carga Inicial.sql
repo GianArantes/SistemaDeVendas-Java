@@ -50,9 +50,9 @@ INSERT INTO public.ncm_aliquota_estado (id,aliquota,estado,ncm_id) VALUES
 --	 ('3dc3fb30-2317-4f75-932d-1a38a651267c'::uuid,'Gian','gian_arantes@hotmail.com','Gianpaolo Elias Arantes','ADMIN','ABC123','ATIVO','13991953399',NULL)
 --	 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.pastas (id, ativa, descricao, nome, criador_id) VALUES
-	 (1, true, 'Indústria de Diluentes e Solventes', 'Itaquá', '3dc3fb30-2317-4f75-932d-1a38a651267c'::uuid)
-ON CONFLICT (id) DO NOTHING;
+--INSERT INTO public.pastas (id, ativa, descricao, nome, criador_id) VALUES
+--	 (1, true, 'Indústria de Diluentes e Solventes', 'Itaquá', 'b3873547-2af7-45c3-9f8b-e4897e51a5fe'::uuid)
+--ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.produto_categoria (nome) VALUES
 	 ('THINNER'),

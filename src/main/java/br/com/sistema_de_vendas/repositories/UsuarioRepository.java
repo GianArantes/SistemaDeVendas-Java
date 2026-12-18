@@ -16,6 +16,10 @@ import org.springframework.stereotype.Repository;
 import br.com.sistema_de_vendas.models.UsuarioModel;
 
 @Repository 
+/**
+ * Classe UsuarioRepository do pacote br.com.sistema_de_vendas.repositories.
+ * Responsável pelas responsabilidades de interface relacionadas ao fluxo da aplicação.
+ */
 public interface UsuarioRepository extends JpaRepository<UsuarioModel, UUID> {
     /**
      * Verifica se o email já está em uso por outro usuário.
@@ -30,3 +34,4 @@ public interface UsuarioRepository extends JpaRepository<UsuarioModel, UUID> {
     @Query("SELECT t.usuario FROM TokenModel t WHERE t.token = :token")
     Optional<UsuarioModel> buscarUsuarioPorToken(@Param("token") String token);
 }
+

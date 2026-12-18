@@ -28,14 +28,27 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/clientes")
 @RequiredArgsConstructor
+/**
+ * Classe ClienteController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ClienteController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ClienteService clienteService;
 
     /**
      * Cadastra um novo cliente após validações básicas.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrarCliente.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ClienteResponseDTO> cadastrarCliente(@Valid @RequestBody ClienteDTO cliente) {
 
         return ResponseEntity.status(201).body(ClienteResponseDTO.fromModel(clienteService.cadastrar(cliente)));
@@ -45,6 +58,14 @@ public class ClienteController {
      * Retorna a lista completa de clientes cadastrados.
      */
     @GetMapping("/listar")
+    /**
+     * Executa a responsabilidade de listar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<List<ClienteResponseDTO>> listar() {
 
         return ResponseEntity.ok(clienteService.listar()
@@ -57,6 +78,14 @@ public class ClienteController {
      * Recupera um cliente pelo identificador UUID.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ClienteResponseDTO> buscarPorId(@PathVariable UUID id) {
         return ResponseEntity.ok(ClienteResponseDTO.fromModel(clienteService.findById(id)));
     }
@@ -65,6 +94,14 @@ public class ClienteController {
      * Atualiza um cliente existente pelo seu ID.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizarCliente.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ClienteResponseDTO> atualizarCliente(@Valid @PathVariable UUID id,
             @RequestBody ClienteDTO cliente) {
 
@@ -76,6 +113,14 @@ public class ClienteController {
      * Remove um cliente pelo ID e retorna resposta sem conteúdo.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de deletarCliente.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> deletarCliente(@PathVariable UUID id) {
         return clienteService.deletar(id)
                 ? ResponseEntity.noContent().build()
@@ -83,3 +128,4 @@ public class ClienteController {
     }
 
 }
+

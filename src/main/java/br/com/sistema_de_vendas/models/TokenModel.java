@@ -20,23 +20,32 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+/**
+ * Classe TokenModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class TokenModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UUID id;
 
     @Column(nullable = false, unique = true, length = 128)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String token;
 
     @Column(name = "expira_em", nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private Instant expiraEm;
 
     @Column(nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private boolean usado = false;
 
     
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UsuarioModel usuario;
 }

@@ -28,14 +28,27 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/litragem")
 @AllArgsConstructor
+/**
+ * Classe ProdutoLitragemController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ProdutoLitragemController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final  ProdutoLitragemService produtoLitragemService;
 
     /**
      * Grava uma nova litragem de produto.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrarProdutoLitragem.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoLitragemModel> cadastrarProdutoLitragem(
             @Valid @RequestBody ProdutoLitragemDTO produtoLitragem) {
         ProdutoLitragemModel salvo = produtoLitragemService.cadastrar(produtoLitragem);
@@ -46,6 +59,14 @@ public class ProdutoLitragemController {
      * Atualiza o nome de uma litragem existente.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizarProdutoLitragem.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoLitragemModel> atualizarProdutoLitragem(@PathVariable Long id,
             @Valid @RequestBody ProdutoLitragemDTO produtoLitragem) {
         ProdutoLitragemModel salvo = produtoLitragemService.atualizar(id, produtoLitragem);
@@ -56,6 +77,14 @@ public class ProdutoLitragemController {
      * Lista todas as litragems de produto existentes.
      */
     @GetMapping("/listar")
+    /**
+     * Executa a responsabilidade de listar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public List<ProdutoLitragemModel> listar() {
         return produtoLitragemService.listar();
     }
@@ -64,6 +93,14 @@ public class ProdutoLitragemController {
      * Busca uma litragem pelo identificador.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de get.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoLitragemModel> get(@PathVariable Long id) {
              return produtoLitragemService.findById(id)
                 .map(modelo -> ResponseEntity.ok().body(modelo))
@@ -74,6 +111,14 @@ public class ProdutoLitragemController {
      * Exclui uma litragem pelo seu ID.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de deletarProdutoLitragem.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> deletarProdutoLitragem(@PathVariable Long id) {
         return produtoLitragemService.deletar(id)
                 ? ResponseEntity.noContent().build()
@@ -81,3 +126,4 @@ public class ProdutoLitragemController {
     }
 
 }
+

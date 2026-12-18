@@ -20,16 +20,26 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+/**
+ * Classe PrazoModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class PrazoModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "pasta_id", nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private PastaModel pasta;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String prazo;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private TipoPrazo tipoPrazo;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private BigDecimal desconto;
 
 }
+

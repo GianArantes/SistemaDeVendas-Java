@@ -17,6 +17,10 @@ import org.springframework.stereotype.Repository;
 import br.com.sistema_de_vendas.models.ProdutoTabelaPrecoModel;
 
 @Repository 
+/**
+ * Classe ProdutoTabelaPrecoRepository do pacote br.com.sistema_de_vendas.repositories.
+ * Responsável pelas responsabilidades de interface relacionadas ao fluxo da aplicação.
+ */
 public interface ProdutoTabelaPrecoRepository extends JpaRepository<ProdutoTabelaPrecoModel, Long> {
 
     Optional<ProdutoTabelaPrecoModel> findByTabelaPrecoIdAndProdutoId(Long tabelaPrecoId, Long produtoId);
@@ -32,3 +36,4 @@ public interface ProdutoTabelaPrecoRepository extends JpaRepository<ProdutoTabel
     boolean existsByProduto_IdAndTabelaPreco_Id(Long produtoId, Long tabelaPrecoId);
 
 }
+

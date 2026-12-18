@@ -32,8 +32,13 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/tabela-preco")
 @AllArgsConstructor
+/**
+ * Classe TabelaPrecoController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class TabelaPrecoController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final TabelaPrecoService tabelaPrecoService;
 
     /**
@@ -41,6 +46,14 @@ public class TabelaPrecoController {
      */
 
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<TabelaPrecoModel> cadastrar(@RequestBody @Valid TabelaPrecoDTO dto) {
         TabelaPrecoModel model = tabelaPrecoService.cadastrar(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(model);
@@ -50,6 +63,14 @@ public class TabelaPrecoController {
      * Atualiza os dados de uma tabela de preço existente.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<TabelaPrecoModel> atualizar(@PathVariable Long id, @Valid @RequestBody TabelaPrecoDTO dto) {
         tabelaPrecoService.validate(dto);
         return tabelaPrecoService.atualizar(id, dto)
@@ -61,6 +82,14 @@ public class TabelaPrecoController {
      * Busca uma tabela de preço por seu identificador.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<TabelaPrecoResponseDTO> buscarPorId(@PathVariable Long id) {
 
         return ResponseEntity.ok(tabelaPrecoService.buscarPorId(id)
@@ -72,6 +101,14 @@ public class TabelaPrecoController {
      * Retorna todas as tabelas de preço cadastradas.
      */
     @GetMapping("/listar")
+    /**
+     * Executa a responsabilidade de listar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<List<TabelaPrecoResponseDTO>> listar() {
         return ResponseEntity.ok(
                  tabelaPrecoService.listar()
@@ -84,8 +121,17 @@ public class TabelaPrecoController {
      * Deleta uma tabela de preço pelo identificador.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de delete.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         tabelaPrecoService.deletar(id);
         return ResponseEntity.ok().build();
     }
 }
+

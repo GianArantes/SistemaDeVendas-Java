@@ -23,11 +23,24 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Classe NcmService do pacote br.com.sistema_de_vendas.services.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class NcmService {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final NcmRepository ncmRepository;
 
     @Transactional
+    /**
+     * Executa a responsabilidade de cadastrar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public NcmModel cadastrar(NcmDTO dto) {
         validate(dto);
         NcmModel ncmModel = new NcmModel();
@@ -37,6 +50,14 @@ public class NcmService {
     }
 
     @Transactional
+    /**
+     * Executa a responsabilidade de atualizar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public Optional<NcmModel> atualizar(UUID id, NcmDTO dto) {
         validate(dto);
         return ncmRepository.findById(id)
@@ -48,17 +69,41 @@ public class NcmService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public Optional<NcmModel> buscarPorId(UUID id) {
         return ncmRepository.findById(id);
     }
 
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de listar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public List<NcmModel> listar() {
         return ncmRepository.findAll();
     }
 
     @Transactional 
+    /**
+     * Executa a responsabilidade de deletar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public boolean deletar(UUID id) {
         if (!ncmRepository.existsById(id)) {
             return false;
@@ -78,3 +123,4 @@ public class NcmService {
         assertNotBlank(dto.descricao(), "descricao");
     }
 }
+

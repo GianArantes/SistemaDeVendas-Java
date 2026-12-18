@@ -15,11 +15,24 @@ import lombok.AllArgsConstructor;
 
 @Component
 @AllArgsConstructor
+/**
+ * Classe SecurityFilter do pacote br.com.sistema_de_vendas.security.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class SecurityFilter extends OncePerRequestFilter {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private TokenService tokenService;
 
     @Override
+    /**
+     * Executa a responsabilidade de doFilterInternal.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
@@ -45,6 +58,14 @@ public class SecurityFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    /**
+     * Executa a responsabilidade de recoverToken.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String recoverToken(HttpServletRequest request) {
         var authorizationHeader = request.getHeader("Authorization");
 

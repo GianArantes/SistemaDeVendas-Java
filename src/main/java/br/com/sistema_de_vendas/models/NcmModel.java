@@ -28,24 +28,40 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @Table(name = "ncm")
+/**
+ * Classe NcmModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class NcmModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UUID id;
 
     @Column(unique = true, nullable = false, length = 8)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String codigo;
 
     @Column(nullable = false, length = 255)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String descricao;
 
     @OneToMany(mappedBy = "ncm", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<NcmEstadoModel> aliquotasPorEstado = new ArrayList<>();
 
+    /**
+     * Executa a responsabilidade de adicionarAliquotaEstado.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public void adicionarAliquotaEstado(NcmEstadoModel item) {
         this.aliquotasPorEstado.add(item);
         item.setNcm(this);
     }
 
 }
+

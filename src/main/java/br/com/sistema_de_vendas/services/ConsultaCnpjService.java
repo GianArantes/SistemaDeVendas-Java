@@ -12,10 +12,23 @@ import br.com.sistema_de_vendas.Exception.BusinessException;
 import br.com.sistema_de_vendas.dtos.CnpjResponseDTO;
 
 @Service
+/**
+ * Classe ConsultaCnpjService do pacote br.com.sistema_de_vendas.services.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ConsultaCnpjService {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final RestClient restClient;
 
+    /**
+     * Executa a responsabilidade de ConsultaCnpjService.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ConsultaCnpjService(RestClient.Builder builder) {
         this.restClient = builder
                 .baseUrl("https://brasilapi.com.br/api/cnpj/v1")
@@ -24,6 +37,14 @@ public class ConsultaCnpjService {
                 .build();
     }
 
+    /**
+     * Executa a responsabilidade de consultar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public CnpjResponseDTO consultar(String cnpj) {
 
         String cnpjSanitizado = cnpj == null ? ""
@@ -83,6 +104,14 @@ public class ConsultaCnpjService {
         }
     }
 
+    /**
+     * Executa a responsabilidade de lerCorpoErro.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String lerCorpoErro(ClientHttpResponse res) {
         try {
             return new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -91,6 +120,14 @@ public class ConsultaCnpjService {
         }
     }
 
+    /**
+     * Executa a responsabilidade de isCnpjValido.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public boolean isCnpjValido(String cnpj) {
         if (cnpj == null) {
             return false;
@@ -118,6 +155,14 @@ public class ConsultaCnpjService {
         return digitos.charAt(12) == dv1Esperado && digitos.charAt(13) == dv2Esperado;
     }
 
+    /**
+     * Executa a responsabilidade de calcularDigitoVerificador.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private int calcularDigitoVerificador(String base, int[] pesos) {
         int soma = 0;
         for (int i = 0; i < pesos.length; i++) {
@@ -128,6 +173,14 @@ public class ConsultaCnpjService {
         return resto < 2 ? 0 : 11 - resto;
     }
 
+    /**
+     * Executa a responsabilidade de toResponse.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private CnpjResponseDTO toResponse(BrasilApiCnpjResponse api, String cnpjLimpo) {
         return new CnpjResponseDTO(
                 cnpjLimpo,

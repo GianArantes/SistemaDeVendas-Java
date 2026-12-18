@@ -32,26 +32,36 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @Table(name = "tabela_preco")
+/**
+ * Classe TabelaPrecoModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class TabelaPrecoModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private Long id;
     
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "pasta_id", nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private PastaModel pasta;
 
     @Column(nullable = false, length = 200)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String nomeTabela;
 
     @Column(nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private LocalDate dataCriacao;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private TabelaStatus status;
     @OneToMany(mappedBy = "tabelaPreco", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProdutoTabelaPrecoModel> produtos = new ArrayList<>();
 
 }
+

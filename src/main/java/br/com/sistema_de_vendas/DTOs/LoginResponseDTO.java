@@ -1,3 +1,11 @@
 package br.com.sistema_de_vendas.dtos;
 
-public record LoginResponseDTO(String token) { }
+/**
+ * Classe LoginResponseDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
+public record LoginResponseDTO(
+    String token,
+    UsuarioResponseDTO usuario
+
+) { }

@@ -29,14 +29,27 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/categorias")
 @AllArgsConstructor
+/**
+ * Classe ProdutoCategoriaController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ProdutoCategoriaController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ProdutoCategoriaService produtoCategoriaService;
 
     /**
      * Cadastra uma nova categoria de produto.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrarProdutoCategoria.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoCategoriaModel> cadastrarProdutoCategoria(
             @Valid @RequestBody ProdutoCategoriaDTO produtoCategoria) {
         ProdutoCategoriaModel salvo = produtoCategoriaService.cadastrar(produtoCategoria);
@@ -47,6 +60,14 @@ public class ProdutoCategoriaController {
      * Atualiza um nome de categoria existente.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizarProdutoCategoria.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoCategoriaModel> atualizarProdutoCategoria(@PathVariable Long id,
             ProdutoCategoriaDTO produtoCategoria) {
         produtoCategoriaService.validate(produtoCategoria);
@@ -59,6 +80,14 @@ public class ProdutoCategoriaController {
      * Retorna todas as categorias de produto cadastradas.
      */
     @GetMapping("/listar")
+    /**
+     * Executa a responsabilidade de listarProdutoCategoria.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<List<ProdutoCategoriaModel>> listarProdutoCategoria() {
         return ResponseEntity.ok(produtoCategoriaService.listar());
     }
@@ -67,6 +96,14 @@ public class ProdutoCategoriaController {
      * Busca uma categoria pelo seu identificador.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de getProdutoCategoria.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoCategoriaModel> getProdutoCategoria(@PathVariable long id) {
         return produtoCategoriaService.buscarPorId(id)
                 .map(ResponseEntity::ok)
@@ -77,6 +114,14 @@ public class ProdutoCategoriaController {
      * Remove uma categoria pelo identificador se existir.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de deletarProdutoCategoria.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> deletarProdutoCategoria(@PathVariable long id) {
         boolean removido = produtoCategoriaService.deletar(id);
         if (!removido) {
@@ -86,3 +131,4 @@ public class ProdutoCategoriaController {
     }
 
 }
+

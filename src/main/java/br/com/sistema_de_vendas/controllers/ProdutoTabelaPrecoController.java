@@ -30,14 +30,27 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/produto-tabela-preco")
 @AllArgsConstructor
+/**
+ * Classe ProdutoTabelaPrecoController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ProdutoTabelaPrecoController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ProdutoTabelaPrecoService produtoTabelaPrecoService;
 
     /**
      * Associa um produto a uma tabela de preço e salva a relação.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoTabelaPrecoResponseDTO> cadastrar(@Valid @RequestBody ProdutoTabelaPrecoDTO dto) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -49,6 +62,14 @@ public class ProdutoTabelaPrecoController {
      * Atualiza uma associação de produto e tabela de preço existente.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoTabelaPrecoResponseDTO> atualizar(@PathVariable Long id,
             @Valid @RequestBody ProdutoTabelaPrecoDTO dto) {
 
@@ -62,6 +83,14 @@ public class ProdutoTabelaPrecoController {
      * Recupera uma entrada de preço de produto pelo id.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de getProdutoTabelaPreco.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<ProdutoTabelaPrecoResponseDTO> getProdutoTabelaPreco(@PathVariable Long id) {
 
         return ResponseEntity.ok(produtoTabelaPrecoService.buscarPorId(id)
@@ -73,6 +102,14 @@ public class ProdutoTabelaPrecoController {
      * Lista todas as associações entre produtos e tabelas de preço.
      */
     @GetMapping("/listar/{id}")
+    /**
+     * Executa a responsabilidade de listar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public List<ProdutoTabelaPrecoResponseDTO> listar(@PathVariable Long id) {
         return produtoTabelaPrecoService.buscarPorIdTabelaPrecoId(id)
                 .stream()
@@ -84,6 +121,14 @@ public class ProdutoTabelaPrecoController {
      * Exclui a associação de preço de produto indicada pelo id.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de deletar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         boolean removido = produtoTabelaPrecoService.deletar(id);
         if (!removido) {
@@ -93,3 +138,4 @@ public class ProdutoTabelaPrecoController {
     }
 
 }
+

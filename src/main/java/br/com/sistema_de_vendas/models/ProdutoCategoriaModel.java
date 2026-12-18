@@ -27,12 +27,19 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+/**
+ * Classe ProdutoCategoriaModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ProdutoCategoriaModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private Long id;
 
     @Column(nullable = false, length = 100)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String nome;
 }
+

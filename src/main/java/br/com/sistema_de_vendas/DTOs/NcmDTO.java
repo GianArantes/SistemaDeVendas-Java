@@ -7,6 +7,11 @@
 
 package br.com.sistema_de_vendas.dtos;
 
+/**
+ * Classe NcmDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record NcmDTO(String codigo, String descricao) {
 
 }
+

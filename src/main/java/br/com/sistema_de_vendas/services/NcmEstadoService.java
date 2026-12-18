@@ -27,12 +27,26 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor 
+/**
+ * Classe NcmEstadoService do pacote br.com.sistema_de_vendas.services.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class NcmEstadoService {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final NcmRepository ncmRepository;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final NcmEstadoRepository ncmEstadoRepository;
 
     @Transactional 
+    /**
+     * Executa a responsabilidade de cadastrar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public NcmEstadoModel cadastrar(NcmEstadoDTO ncmEstado) {
         validate(ncmEstado);
         NcmEstadoModel ncmEstadoModel = new NcmEstadoModel();
@@ -45,6 +59,14 @@ public class NcmEstadoService {
 
 
     @Transactional 
+    /**
+     * Executa a responsabilidade de atualizar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public Optional<NcmEstadoModel> atualizar(UUID id, NcmEstadoDTO ncmEstado) {
         validate(ncmEstado);
         return ncmEstadoRepository.findById(id)
@@ -58,16 +80,40 @@ public class NcmEstadoService {
 
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public Optional<NcmEstadoModel> buscarPorId(UUID id) {
         return ncmEstadoRepository.findById(id);
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de listar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public List<NcmEstadoModel> listar(UUID ncmId) {
         return ncmEstadoRepository.findByNcmIdOrderByEstadoAsc(ncmId);
     }
 
     @Transactional 
+    /**
+     * Executa a responsabilidade de deletar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public boolean deletar(UUID id) {
         if (!ncmEstadoRepository.existsById(id)) {
             return false;
@@ -77,6 +123,14 @@ public class NcmEstadoService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de buscarAliquota.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public NcmEstadoModel buscarAliquota(NcmModel ncm, String estado){
 
      return ncmEstadoRepository.findByNcmCodigoAndEstadoIgnoreCase(ncm.getCodigo(), estado)
@@ -101,3 +155,4 @@ public class NcmEstadoService {
         assertNonNegative(dto.aliquota(), "aliquota");
     }
 }
+

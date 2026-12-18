@@ -34,8 +34,13 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/usuarios")
 @RequiredArgsConstructor
+/**
+ * Classe UsuarioController do pacote br.com.sistema_de_vendas.controllers.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class UsuarioController {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final UsuarioService usuarioService;
 
     /**
@@ -43,6 +48,14 @@ public class UsuarioController {
      * BLOQUEADO).
      */
     @PostMapping("/cadastro")
+    /**
+     * Executa a responsabilidade de cadastrarPublico.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<UsuarioResponseDTO> cadastrarPublico(@Valid @RequestBody UsuarioDTO dto) {
         UsuarioResponseDTO criado = UsuarioResponseDTO.fromModel(
                 usuarioService.criarUsuario(dto, true));
@@ -54,6 +67,14 @@ public class UsuarioController {
      * DTO.
      */
     @PostMapping
+    /**
+     * Executa a responsabilidade de cadastrarGerencial.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<UsuarioResponseDTO> cadastrarGerencial(@Valid @RequestBody UsuarioDTO dto) {
         UsuarioResponseDTO criado = UsuarioResponseDTO.fromModel(
                 usuarioService.criarUsuario(dto, false));
@@ -64,6 +85,14 @@ public class UsuarioController {
      * Lista todos os usuários registrados.
      */
     @GetMapping("/listar")
+    /**
+     * Executa a responsabilidade de listarUsuarios.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<List<UsuarioResponseDTO>> listarUsuarios() {
         List<UsuarioResponseDTO> usuarios = usuarioService.listar()
                 .stream()
@@ -76,6 +105,14 @@ public class UsuarioController {
      * Busca usuário por identificador UUID.
      */
     @GetMapping("/{id}")
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<UsuarioResponseDTO> buscarPorId(@PathVariable UUID id) {
         UsuarioResponseDTO usuario = usuarioService.buscarPorId(id)
                 .map(UsuarioResponseDTO::fromModel)
@@ -87,6 +124,14 @@ public class UsuarioController {
      * Atualiza os dados de um usuário existente.
      */
     @PutMapping("/{id}")
+    /**
+     * Executa a responsabilidade de atualizarUsuario.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<UsuarioResponseDTO> atualizarUsuario(
             @PathVariable UUID id,
             @Valid @RequestBody UsuarioDTO usuarioDto) {
@@ -100,6 +145,14 @@ public class UsuarioController {
      * Exclui um usuário pelo seu identificador.
      */
     @DeleteMapping("/{id}")
+    /**
+     * Executa a responsabilidade de deletarUsuario.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> deletarUsuario(@PathVariable UUID id) {
         boolean removido = usuarioService.deletar(id);
         if (!removido) {
@@ -112,6 +165,14 @@ public class UsuarioController {
      * Valida o token de ativação de conta e libera o usuário (status ATIVO).
      */
     @PostMapping("/validar-token")
+    /**
+     * Executa a responsabilidade de validarTokenNovoUsuario.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> validarTokenNovoUsuario(@RequestParam String token) {
         usuarioService.validarTokenNovoUsuario(token);
         return ResponseEntity.noContent().build();
@@ -121,6 +182,14 @@ public class UsuarioController {
      * Dispara o e-mail com o token de recuperação de senha para o e-mail informado.
      */
     @PostMapping("/esqueci-senha")
+    /**
+     * Executa a responsabilidade de esqueciSenha.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> esqueciSenha(@RequestParam String email) {
         usuarioService.esqueciSenha(email);
         return ResponseEntity.noContent().build();
@@ -130,6 +199,14 @@ public class UsuarioController {
      * Redefine a senha do usuário a partir do token de recuperação.
      */
     @PostMapping("/redefinir-senha")
+    /**
+     * Executa a responsabilidade de redefinirSenha.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> redefinirSenha(@Valid @RequestBody RedefinirSenhaInputDTO dto) {
         usuarioService.redefinirSenha(dto);
         return ResponseEntity.noContent().build();
@@ -140,6 +217,14 @@ public class UsuarioController {
      * senha.
      */
     @PostMapping("/alterar-senha")
+    /**
+     * Executa a responsabilidade de alterarSenha.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> alterarSenha(@Valid @RequestBody UsuarioSenhaInputDTO dto) {
         usuarioService.validarSenhaAntiga(dto);
         return ResponseEntity.noContent().build();
@@ -149,6 +234,14 @@ public class UsuarioController {
      * Bloqueia um usuário pelo seu identificador.
      */
     @PostMapping("/bloquear/{id}")
+    /**
+     * Executa a responsabilidade de bloquear.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> bloquear(@PathVariable UUID id) {
         usuarioService.bloquearUsuario(id);
         return ResponseEntity.noContent().build();
@@ -159,6 +252,14 @@ public class UsuarioController {
      * ativo.
      */
     @PostMapping("/reenviar-token")
+    /**
+     * Executa a responsabilidade de reenviarTokenAtivacao.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ResponseEntity<Void> reenviarTokenAtivacao(@RequestParam String email) {
         usuarioService.reenviarTokenAtivacao(email);
         return ResponseEntity.noContent().build();

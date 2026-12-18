@@ -17,10 +17,24 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Classe PrazoService do pacote br.com.sistema_de_vendas.services.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class PrazoService {
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final PastaRepository pastaRepository;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final PrazoRepository prazoRepository;
 
+    /**
+     * Executa a responsabilidade de salvar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public PrazoResponseDTO salvar(PrazoInputDTO dto) {
         validate(dto);
         PrazoModel prazo = new PrazoModel();
@@ -33,11 +47,27 @@ public class PrazoService {
         return PrazoResponseDTO.fromModel(prazoRepository.save(prazo));
     }
 
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public PrazoResponseDTO buscarPorId(Long id) {
         return PrazoResponseDTO.fromModel(
                 prazoRepository.findById(id).orElseThrow(() -> new BusinessException("Prazo não encontrado")));
     }
 
+    /**
+     * Executa a responsabilidade de atualizar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public PrazoResponseDTO atualizar(Long id, PrazoInputDTO dto) {
         validate(dto);
         PrazoModel prazo = prazoRepository.findById(id)
@@ -52,10 +82,26 @@ public class PrazoService {
         return PrazoResponseDTO.fromModel(prazo);
     }
 
+    /**
+     * Executa a responsabilidade de buscarTodos.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public List<PrazoResponseDTO> buscarTodos() {
         return prazoRepository.findAll().stream().map(PrazoResponseDTO::fromModel).toList();
     }
 
+    /**
+     * Executa a responsabilidade de validate.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public void validate(PrazoInputDTO dto) {
         assertNotBlank(dto.prazo(), "prazo");
         assertNotBlank(dto.tipoPrazo(), "tipoPrazo");
@@ -63,3 +109,4 @@ public class PrazoService {
     }
 
 }
+

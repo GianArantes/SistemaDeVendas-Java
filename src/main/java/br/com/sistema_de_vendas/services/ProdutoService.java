@@ -31,14 +31,30 @@ import static br.com.sistema_de_vendas.services.ValidationUtils.*;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Classe ProdutoService do pacote br.com.sistema_de_vendas.services.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class ProdutoService {
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ProdutoRepository produtoRepository;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final NcmRepository ncmRepository;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ProdutoCategoriaRepository categoriaRepository;
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final ProdutoLitragemRepository litragemRepository;
 
     @Transactional
+    /**
+     * Executa a responsabilidade de cadastrar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public ProdutoModel cadastrar(ProdutoDTO dto) {
         validate(dto);
 
@@ -53,6 +69,14 @@ public class ProdutoService {
     }
 
     @Transactional
+    /**
+     * Executa a responsabilidade de atualizar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public Optional<ProdutoModel> atualizar(long id, ProdutoDTO dto) {
         validate(dto);
 
@@ -68,16 +92,40 @@ public class ProdutoService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de buscarPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public Optional<ProdutoModel> buscarPorId(long id) {
         return produtoRepository.findById(id);
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de listarTodos.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public List<ProdutoModel> listarTodos() {
         return produtoRepository.findAll();
     }
 
     @Transactional
+    /**
+     * Executa a responsabilidade de deletar.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public boolean deletar(long id) {
         if (!produtoRepository.existsById(id)) {
             return false;
@@ -114,22 +162,54 @@ public class ProdutoService {
         assertValidUUID(dto.ncmId(), "ncmId");
     }
 
+    /**
+     * Executa a responsabilidade de buscarNcm.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private NcmModel buscarNcm(String ncmId) {
         UUID uuid = UUID.fromString(ncmId.trim());
         return ncmRepository.findById(uuid)
                 .orElseThrow(() -> new BusinessException("NCM não encontrado para o id: " + uuid));
     }
 
+    /**
+     * Executa a responsabilidade de buscarCategoria.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private ProdutoCategoriaModel buscarCategoria(Long categoriaId) {
         return categoriaRepository.findById(categoriaId)
                 .orElseThrow(() -> new BusinessException("Categoria não encontrada para o id: " + categoriaId));
     }
 
+    /**
+     * Executa a responsabilidade de buscarLitragem.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private ProdutoLitragemModel buscarLitragem(Long litragemId) {
         return litragemRepository.findById(litragemId)
                 .orElseThrow(() -> new BusinessException("Litragem não encontrada para o id: " + litragemId));
     }
 
+    /**
+     * Executa a responsabilidade de aplicarDados.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private void aplicarDados(
             ProdutoModel destino,
             ProdutoDTO dto,

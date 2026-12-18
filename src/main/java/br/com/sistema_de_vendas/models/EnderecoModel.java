@@ -25,30 +25,43 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+/**
+ * Classe EnderecoModel do pacote br.com.sistema_de_vendas.models.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class EnderecoModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private UUID id;
 
     @Column(nullable = false, length = 200)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String logradouro;
 
     @Column(nullable = false, length = 20)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String numero;
 
     @Column(length = 100)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String complemento;
 
     @Column(nullable = false, length = 20)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String cep;
 
     @Column(nullable = false, length = 100)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String bairro;
 
     @Column(nullable = false, length = 100)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String cidade;
 
     @Column(nullable = false, length = 2)
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private String estado;
 }
+

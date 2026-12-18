@@ -29,14 +29,43 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Classe PedidoPdfService do pacote br.com.sistema_de_vendas.services.
+ * Responsável pelas responsabilidades de class relacionadas ao fluxo da aplicação.
+ */
 public class PedidoPdfService {
 
+    /**
+     * Executa a responsabilidade de of.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private static final Locale PT_BR = Locale.of("pt", "BR");
+    /**
+     * Executa a responsabilidade de ofPattern.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private static final DateTimeFormatter DATA_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    /** Campo ou dependência usado pela classe; seu estado integra o comportamento do objeto. */
     private final PedidoRepository pedidoRepository;
 
     @Transactional(readOnly = true)
+    /**
+     * Executa a responsabilidade de gerarPdfPorId.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     public byte[] gerarPdfPorId(Long pedidoId) {
         PedidoModel pedido = pedidoRepository.findById(pedidoId)
                 .orElseThrow(() -> new BusinessException("Pedido não encontrado: " + pedidoId));
@@ -45,6 +74,14 @@ public class PedidoPdfService {
         return converterHtmlParaPdf(html);
     }
 
+    /**
+     * Executa a responsabilidade de montarHtml.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String montarHtml(PedidoModel pedido) {
         StringBuilder linhasItens = new StringBuilder();
 
@@ -181,6 +218,14 @@ public class PedidoPdfService {
         );
     }
 
+    /**
+     * Executa a responsabilidade de formatarCliente.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String formatarCliente(ClienteModel cliente) {
         if (cliente == null) {
             return "Não informado";
@@ -188,6 +233,14 @@ public class PedidoPdfService {
         return escaparHtml(valorOuTraco(cliente.getNomeOficial()));
     }
 
+    /**
+     * Executa a responsabilidade de formatarVendedor.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String formatarVendedor(UsuarioModel vendedor) {
         if (vendedor == null) {
             return "-";
@@ -198,6 +251,14 @@ public class PedidoPdfService {
         return escaparHtml(valorOuTraco(nome));
     }
 
+    /**
+     * Executa a responsabilidade de formatarTabelaPreco.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String formatarTabelaPreco(TabelaPrecoModel tabelaPreco) {
         if (tabelaPreco == null) {
             return "-";
@@ -205,6 +266,14 @@ public class PedidoPdfService {
         return escaparHtml(valorOuTraco(tabelaPreco.getNomeTabela()));
     }
 
+    /**
+     * Executa a responsabilidade de formatarTransportadora.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String formatarTransportadora(TransportadoraModel transportadora) {
         if (transportadora == null) {
             return "-";
@@ -212,6 +281,14 @@ public class PedidoPdfService {
         return escaparHtml(valorOuTraco(transportadora.getRazaoSocial()));
     }
 
+    /**
+     * Executa a responsabilidade de formatarPrazo.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String formatarPrazo(PrazoModel prazo) {
         if (prazo == null) {
             return "-";
@@ -219,19 +296,51 @@ public class PedidoPdfService {
         return escaparHtml(valorOuTraco(prazo.getPrazo()));
     }
 
+    /**
+     * Executa a responsabilidade de formatarMoeda.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String formatarMoeda(BigDecimal valor) {
         NumberFormat moeda = NumberFormat.getCurrencyInstance(PT_BR);
         return moeda.format(valorOuZero(valor));
     }
 
+    /**
+     * Executa a responsabilidade de valorOuZero.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private BigDecimal valorOuZero(BigDecimal valor) {
         return valor != null ? valor : BigDecimal.ZERO;
     }
 
+    /**
+     * Executa a responsabilidade de valorOuTraco.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String valorOuTraco(String valor) {
         return (valor != null && !valor.isBlank()) ? valor : "-";
     }
 
+    /**
+     * Executa a responsabilidade de converterHtmlParaPdf.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private byte[] converterHtmlParaPdf(String html) {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             PdfRendererBuilder builder = new PdfRendererBuilder();
@@ -245,6 +354,14 @@ public class PedidoPdfService {
         }
     }
 
+    /**
+     * Executa a responsabilidade de escaparHtml.
+     *
+     * Fluxo esperado: valida ou prepara as entradas necessárias, consulta ou transforma
+     * as dependências envolvidas e retorna o resultado ou aplica a alteração solicitada.
+     * Deve-se verificar regras de autorização, dados ausentes e falhas das dependências
+     * antes de considerar o cenário concluído.
+     */
     private String escaparHtml(String texto) {
         if (texto == null) {
             return "";

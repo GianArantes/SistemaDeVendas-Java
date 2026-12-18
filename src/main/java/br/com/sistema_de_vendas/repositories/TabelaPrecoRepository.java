@@ -13,8 +13,13 @@ import org.springframework.stereotype.Repository;
 import br.com.sistema_de_vendas.models.TabelaPrecoModel;
 
 @Repository
+/**
+ * Classe TabelaPrecoRepository do pacote br.com.sistema_de_vendas.repositories.
+ * Responsável pelas responsabilidades de interface relacionadas ao fluxo da aplicação.
+ */
 public interface TabelaPrecoRepository extends JpaRepository<TabelaPrecoModel, Long> {
     
     
 
 }
+

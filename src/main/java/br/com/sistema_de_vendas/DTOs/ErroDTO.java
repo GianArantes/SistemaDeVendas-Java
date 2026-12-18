@@ -7,6 +7,10 @@
 
 package br.com.sistema_de_vendas.dtos;
 
+/**
+ * Classe ErroDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record ErroDTO(
     String campo, 
     String mensagem
@@ -14,3 +18,4 @@ public record ErroDTO(
 ) {
 
 }
+

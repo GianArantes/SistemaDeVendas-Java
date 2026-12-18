@@ -8,6 +8,10 @@
 package br.com.sistema_de_vendas.dtos;
 
 
+/**
+ * Classe TabelaPrecoDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record TabelaPrecoDTO(
     String nomeTabela,
     String status // Recebendo como String para o seu Enum.valueOf

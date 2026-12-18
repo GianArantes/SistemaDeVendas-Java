@@ -13,6 +13,10 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import jakarta.validation.constraints.NotBlank;
 
+/**
+ * Classe ProdutoDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record ProdutoDTO(
 
         @NotBlank(message = "Nome é obrigatório")
@@ -38,3 +42,4 @@ public record ProdutoDTO(
 
     ) {
 }
+

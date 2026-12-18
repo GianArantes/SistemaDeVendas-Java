@@ -15,6 +15,10 @@ import jakarta.validation.constraints.NotBlank;
 
 
 
+/**
+ * Classe ClienteDTO do pacote br.com.sistema_de_vendas.dtos.
+ * Responsável pelas responsabilidades de record relacionadas ao fluxo da aplicação.
+ */
 public record ClienteDTO(
         UUID usuarioId,
         TipoPessoa tipoPessoa,
