@@ -5,7 +5,7 @@
  * the Free Software Foundation, either version 3 of the License.
  */
 
-package br.com.sistema_de_vendas.Config;
+package br.com.sistema_de_vendas.config;
 
 import java.util.Arrays;
 

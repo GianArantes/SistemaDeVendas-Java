@@ -6,17 +6,21 @@ Projeto backend em Java com Spring Boot para um sistema de vendas simples.
 
 Este sistema oferece endpoints REST para gerenciamento de:
 
+- Pastas
 - Clientes
+ - Endereços
 - Usuários
 - Produtos
 - Categorias de produto
 - Litragem de produto
 - NCM e alíquotas de estado
 - Tabelas de preço e associação de preço por produto
+- Transportadoras
+- Gestão de Pedidos
 
 ## Tecnologias
 
-- Java 21
+- Java 25
 - Spring Boot 4
 - Spring Data JPA
 - Spring MVC
